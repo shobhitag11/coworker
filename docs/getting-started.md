@@ -8,69 +8,93 @@ model for the requirements, design, code, tests and documentation.
 
 | Tool | Version | Check |
 |---|---|---|
-| Python | 3.11 or newer | `python3 --version` |
-| [uv](https://docs.astral.sh/uv/) (Python package manager) | any recent | `uv --version` (install: `pip install uv`) |
-| Node.js + npm | 22 / 10 or newer | `node --version` |
+| Python | 3.11 or newer | `python --version` |
+| Node.js + npm | 20 or newer | `node --version` |
 | git | 2.x | `git --version` |
-| make | any (macOS and Linux have it) | `make --version` |
-| An OpenAI API key | Needed only for use cases of your own. The three sample use cases build without a key. | |
+| An OpenAI API key | Only for use cases of your own. The three sample use cases build without a key. | |
 
-No Docker is needed. Everything runs locally and uses about 1 GB of disk after setup.
+No Docker, `make` or `uv` is needed. Everything runs locally and uses about 1 GB of disk after setup.
 
-## First run
+## Setup (once)
 
-```bash
-git clone https://github.com/shobhitag11/coworker.git     # private repo: sign in to GitHub when asked
-cd coworker
+Open a terminal in the project folder. Commands for Windows (PowerShell) are first, macOS and Linux second where they differ.
 
-make setup       # Python and web dependencies (uv sync + npm install)
-make env         # creates .env with a generated secret, and apps/web/.env.local
-make toolchain   # the sandbox the AI uses to build and test generated apps
-make migrate     # creates the SQLite database (var/coworker.db)
-```
-
-Optional: add your key to `.env` (never commit it). Without it the three sample use cases still work.
-
-```bash
-COWORKER_OPENAI_API_KEY=sk-...
-```
-
-Then start three things, each in its own terminal, from the `coworker` folder:
-
-```bash
-make api         # backend  - http://localhost:8000  (API docs at /docs)
-make worker      # runs the builds
-make web         # website  - http://localhost:3000
-```
-
-Open http://localhost:3000 and sign in with `demo@ey.com` / `demo`. To stop, press Ctrl+C in each terminal.
-
-### Windows
-
-`make` is not installed on Windows by default. Use WSL (Ubuntu) and follow the steps above, or run the same commands in
-PowerShell from the `coworker` folder:
+**1. Get the code and create a Python environment**
 
 ```powershell
-uv sync; cd apps/web; npm install; cd ../..
-copy .env.example .env; copy apps\web\.env.example apps\web\.env.local   # then put any long random text after COWORKER_JWT_SECRET= in .env
-uv run python -m coworker_execution.toolchain
-uv run alembic -c apps/api/alembic.ini upgrade head
-# three terminals:
-uv run uvicorn coworker_api.main:create_app --factory --port 8000
-uv run python -m coworker_orchestrator.worker
-cd apps/web; npm run dev
+git clone <repository-url> coworker
+cd coworker
+python -m venv .venv
+.venv\Scripts\activate
 ```
+macOS / Linux: `source .venv/bin/activate` instead of the last line.
+
+**2. Install the Python packages** (the file `requirements.txt` lists them)
+
+```bash
+pip install -r requirements.txt
+```
+
+**3. Install the website packages**
+
+```bash
+cd apps/web
+npm install
+cd ../..
+```
+
+**4. Create the settings files**
+
+```powershell
+copy .env.example .env
+copy apps\web\.env.example apps\web\.env.local
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+macOS / Linux: use `cp` instead of `copy` and `/` in the paths.
+
+Open `.env` and paste the long text printed by the last command right after `COWORKER_JWT_SECRET=` (the app will not start without it).
+Optional: add `COWORKER_OPENAI_API_KEY=sk-...` on its own line to build use cases of your own. Never commit `.env`.
+
+**5. Install the sandbox the AI uses to build and test apps** (needs internet, takes a few minutes)
+
+```bash
+python -m coworker_execution.toolchain
+```
+
+**6. Create the database**
+
+```bash
+alembic -c apps/api/alembic.ini upgrade head
+```
+
+## Run (every time)
+
+Use three terminals. In each one go to the project folder; in the first two also activate the environment (`.venv\Scripts\activate`
+or `source .venv/bin/activate`).
+
+| Terminal | Command | What it is |
+|---|---|---|
+| 1 | `uvicorn coworker_api.main:create_app --factory --port 8000` | backend, API docs at http://localhost:8000/docs |
+| 2 | `python -m coworker_orchestrator.worker` | runs the builds |
+| 3 | `cd apps/web` then `npm run dev` | website at http://localhost:3000 |
+
+Open http://localhost:3000 and sign in with `demo@ey.com` / `demo`. Stop each part with Ctrl+C.
+
+If `make` and `uv` are installed you can use the shortcuts instead: `make setup env toolchain migrate`, then `make api`,
+`make worker`, `make web`.
 
 ### If something goes wrong
 
 | Symptom | Fix |
 |---|---|
-| `npm error EACCES ... _cacache` | The global npm cache has wrong permissions. Run `make setup NPM_CACHE=$HOME/.npm-coworker`, or fix it with `sudo chown -R $(id -u):$(id -g) ~/.npm`. |
-| Port 3000 or 8000 already in use | Stop the other program, or start the web app on another port: `cd apps/web && npm run dev -- -p 3001`, and add `http://localhost:3001` to `COWORKER_CORS_ORIGINS` in `.env`. |
-| A build says the AI service is not set up | Add `COWORKER_OPENAI_API_KEY` to `.env`, then restart `make api` and `make worker`. Sample use cases do not need it. |
-| A build never starts | The worker is not running. Start `make worker`. |
-| `make toolchain` fails | It needs internet access to download Python and npm packages. Behind a proxy, set `HTTPS_PROXY` first. |
-| Start again from scratch | `make clean` deletes all local data in `var/` (projects, repositories, database). Then run `make toolchain` and `make migrate` again. |
+| `No module named coworker_api` (or another `coworker_...`) | The environment is not active, or step 2 did not finish. Activate `.venv` and run `pip install -r requirements.txt` again. |
+| `COWORKER_JWT_SECRET` or "settings" error when starting | The secret in `.env` is missing or shorter than 32 characters (step 4). |
+| `npm error EACCES ... _cacache` | The global npm cache has wrong permissions. Run `npm install --cache ~/.npm-coworker`. |
+| Port 3000 or 8000 already in use | Stop the other program, or start the website on another port: `npm run dev -- -p 3001`, and add `http://localhost:3001` to `COWORKER_CORS_ORIGINS` in `.env`. |
+| A build says the AI service is not set up | Add `COWORKER_OPENAI_API_KEY` to `.env`, then restart terminals 1 and 2. Sample use cases do not need it. |
+| A build never starts | Terminal 2 (the worker) is not running. |
+| Step 5 fails | It needs internet access to download packages. Behind a proxy, set `HTTPS_PROXY` first. |
+| Start again from scratch | Delete the `var` folder, then repeat steps 5 and 6. |
 
 ## Who is on the project
 

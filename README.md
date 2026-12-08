@@ -19,7 +19,7 @@ step to the browser. Gates are decided automatically when validation passes
 
 | | |
 |---|---|
-| Quick start | [docs/getting-started.md](docs/getting-started.md) - add `COWORKER_OPENAI_API_KEY` to `.env`, then `make api`, `make worker`, `make web` |
+| Quick start | [docs/getting-started.md](docs/getting-started.md) - `pip install -r requirements.txt`, then run the API, worker and web (no `make` needed) |
 | Architecture | [docs/architecture.md](docs/architecture.md), decisions in [docs/decisions/](docs/decisions/) |
 | Data model / API | [docs/data-model.md](docs/data-model.md), [docs/api-design.md](docs/api-design.md) |
 | Capabilities | [docs/agent-specifications.md](docs/agent-specifications.md) |

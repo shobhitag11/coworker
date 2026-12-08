@@ -54,7 +54,7 @@ def ensure(settings: Settings | None = None) -> Path:
         if uv:
             _run(uv, "venv", "--python", PYTHON_VERSION, str(venv))
         else:
-            _run(f"python{PYTHON_VERSION}", "-m", "venv", str(venv))
+            _run(sys.executable, "-m", "venv", str(venv))  # the Python running this (3.11+)
     python = str(venv_bin(toolchain) / "python")
     if uv:
         _run(uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))

@@ -1,0 +1,61 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^TC-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "unit",
+        "api",
+        "integration",
+        "end_to_end"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "story_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Story Refs",
+      "type": "array"
+    },
+    "acceptance_criterion_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Acceptance Criterion Refs",
+      "type": "array"
+    },
+    "test_file": {
+      "pattern": "^tests/[A-Za-z0-9_/]+\\.py$",
+      "title": "Test File",
+      "type": "string"
+    },
+    "test_function": {
+      "pattern": "^test_[A-Za-z0-9_]+$",
+      "title": "Test Function",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "level",
+    "story_refs",
+    "acceptance_criterion_refs",
+    "test_file",
+    "test_function"
+  ],
+  "title": "TestCase",
+  "type": "object"
+}

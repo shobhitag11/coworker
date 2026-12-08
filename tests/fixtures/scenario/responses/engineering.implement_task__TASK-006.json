@@ -1,0 +1,75 @@
+{
+  "summary": "Add server-rendered pages for identity, list, submission, detail, clarification and decision.",
+  "changes": [
+    {
+      "path": "backend/app/web/__init__.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/web/__init__.py"
+      }
+    },
+    {
+      "path": "backend/app/web/routes.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/web/routes.py"
+      }
+    },
+    {
+      "path": "backend/app/templates/base.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/base.html"
+      }
+    },
+    {
+      "path": "backend/app/templates/identity.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/identity.html"
+      }
+    },
+    {
+      "path": "backend/app/templates/list.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/list.html"
+      }
+    },
+    {
+      "path": "backend/app/templates/_fields.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/_fields.html"
+      }
+    },
+    {
+      "path": "backend/app/templates/new.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/new.html"
+      }
+    },
+    {
+      "path": "backend/app/templates/detail.html",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/templates/detail.html"
+      }
+    },
+    {
+      "path": "backend/app/static/style.css",
+      "action": "create",
+      "content": {
+        "$file": "TASK-006/app/static/style.css"
+      }
+    },
+    {
+      "path": "backend/app/main.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-006/app/main.py"
+      }
+    }
+  ]
+}

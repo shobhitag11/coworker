@@ -1,0 +1,562 @@
+{
+  "requirements": [
+    {
+      "key": "REQ-001",
+      "title": "Request submission",
+      "description": "Authorised users submit a data request through a web form capturing title, business purpose, data subject, category, geography, date range, granularity, urgency and requested format.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-1"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-1"
+        },
+        {
+          "kind": "document",
+          "ref": "sample-request-form.md#chunk-0"
+        }
+      ]
+    },
+    {
+      "key": "REQ-002",
+      "title": "Request identification and tracking",
+      "description": "Each request receives a unique reference and the requester can view the request and its status.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-1"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-1"
+        }
+      ]
+    },
+    {
+      "key": "REQ-003",
+      "title": "Completeness validation and clarification",
+      "description": "Required fields are validated; missing information is explained to the requester and the request stays in clarification until supplied.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-1"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-1"
+        },
+        {
+          "kind": "brief",
+          "ref": "ASM-3"
+        }
+      ]
+    },
+    {
+      "key": "REQ-004",
+      "title": "Category-based routing",
+      "description": "Complete requests are routed to the owner configured for their category; requests without a matching rule enter an administrator queue.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-2"
+      ],
+      "source_refs": [
+        {
+          "kind": "clarification",
+          "ref": "Q-001"
+        },
+        {
+          "kind": "document",
+          "ref": "routing-rules.csv#chunk-0"
+        }
+      ]
+    },
+    {
+      "key": "REQ-005",
+      "title": "Controlled approval",
+      "description": "Only the approver role may approve or reject; a reason is mandatory and every decision is timestamped. Decisions are final in the first release.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-3"
+      ],
+      "source_refs": [
+        {
+          "kind": "clarification",
+          "ref": "Q-002"
+        },
+        {
+          "kind": "clarification",
+          "ref": "Q-003"
+        }
+      ]
+    },
+    {
+      "key": "REQ-006",
+      "title": "Fulfilment package",
+      "description": "Data owners attach a fulfilment package (csv, xlsx or json, at most 10 MB) to an approved request; release to the requester requires approval.",
+      "type": "functional",
+      "priority": "should",
+      "objective_refs": [
+        "OBJ-3"
+      ],
+      "source_refs": [
+        {
+          "kind": "clarification",
+          "ref": "Q-004"
+        },
+        {
+          "kind": "clarification",
+          "ref": "Q-005"
+        }
+      ]
+    },
+    {
+      "key": "REQ-007",
+      "title": "Request history",
+      "description": "Authorised users can review the actor, action, timestamp and status transition of every change to a request.",
+      "type": "functional",
+      "priority": "must",
+      "objective_refs": [
+        "OBJ-4"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-4"
+        }
+      ]
+    },
+    {
+      "key": "REQ-008",
+      "title": "Routing rule administration",
+      "description": "Administrators add, edit, activate and deactivate routing rules without code changes; each change is audited.",
+      "type": "functional",
+      "priority": "should",
+      "objective_refs": [
+        "OBJ-2"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-2"
+        }
+      ]
+    },
+    {
+      "key": "REQ-009",
+      "title": "Operational dashboard",
+      "description": "Managers see request volume, ageing, status and turnaround, filterable by date, status, category and owner.",
+      "type": "functional",
+      "priority": "should",
+      "objective_refs": [
+        "OBJ-5"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-5"
+        },
+        {
+          "kind": "clarification",
+          "ref": "Q-006"
+        }
+      ]
+    },
+    {
+      "key": "REQ-010",
+      "title": "AI-assisted extraction",
+      "description": "The system proposes structured request fields from a free-text description for the requester to confirm.",
+      "type": "functional",
+      "priority": "could",
+      "objective_refs": [
+        "OBJ-1"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-1",
+          "note": "README 3.3 step 2 and 3.4 in-scope item"
+        }
+      ]
+    },
+    {
+      "key": "REQ-011",
+      "title": "In-application notifications",
+      "description": "Requesters and owners are notified within the application when a request is routed or decided.",
+      "type": "functional",
+      "priority": "could",
+      "objective_refs": [
+        "OBJ-2"
+      ],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-2",
+          "note": "README 3.4 in-scope item"
+        }
+      ]
+    },
+    {
+      "key": "NFR-001",
+      "title": "Synthetic data only",
+      "description": "The application uses synthetic or explicitly approved sample data and has no connection to production data platforms.",
+      "type": "non_functional",
+      "priority": "must",
+      "objective_refs": [],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "ASM-1",
+          "note": "constraint"
+        },
+        {
+          "kind": "document",
+          "ref": "business-brief.md#chunk-0"
+        }
+      ]
+    },
+    {
+      "key": "NFR-002",
+      "title": "Server-side authorisation",
+      "description": "Role checks are enforced by the server on every state-changing operation.",
+      "type": "non_functional",
+      "priority": "must",
+      "objective_refs": [],
+      "source_refs": [
+        {
+          "kind": "clarification",
+          "ref": "Q-002"
+        }
+      ]
+    },
+    {
+      "key": "NFR-003",
+      "title": "Auditability",
+      "description": "Every state change records actor, action, timestamp and status transition.",
+      "type": "non_functional",
+      "priority": "must",
+      "objective_refs": [],
+      "source_refs": [
+        {
+          "kind": "brief",
+          "ref": "OBJ-4"
+        }
+      ]
+    }
+  ],
+  "epics": [
+    {
+      "key": "EPIC-001",
+      "title": "Automate Data Request Intake and Fulfilment",
+      "description": "Enable authorised business users to submit and track data requests through an intelligent workflow that supports request validation, classification, routing, approval, fulfilment, and auditable response delivery.",
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "NFR-001",
+        "NFR-002",
+        "NFR-003"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "key": "FEAT-001",
+      "title": "Request intake and clarification",
+      "epic_ref": "EPIC-001",
+      "description": "Submission, validation, clarification and AI-assisted extraction.",
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-010"
+      ]
+    },
+    {
+      "key": "FEAT-002",
+      "title": "Routing and ownership",
+      "epic_ref": "EPIC-001",
+      "description": "Category routing, administrator queue, rule administration and notifications.",
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-008",
+        "REQ-011"
+      ]
+    },
+    {
+      "key": "FEAT-003",
+      "title": "Approval and fulfilment",
+      "epic_ref": "EPIC-001",
+      "description": "Controlled decisions and fulfilment packages.",
+      "requirement_refs": [
+        "REQ-005",
+        "REQ-006",
+        "NFR-002"
+      ]
+    },
+    {
+      "key": "FEAT-004",
+      "title": "Audit and reporting",
+      "epic_ref": "EPIC-001",
+      "description": "Request history and operational dashboard.",
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-009",
+        "NFR-003"
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "key": "US-001",
+      "title": "Submit a data request",
+      "as_a": "requester",
+      "i_want": "to submit a data request",
+      "so_that": "the fulfilment team receives a consistent request",
+      "feature_ref": "FEAT-001",
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "NFR-001"
+      ],
+      "priority": "must"
+    },
+    {
+      "key": "US-002",
+      "title": "Identify missing information",
+      "as_a": "requester",
+      "i_want": "the system to identify missing information",
+      "so_that": "I can complete my request",
+      "feature_ref": "FEAT-001",
+      "requirement_refs": [
+        "REQ-003"
+      ],
+      "priority": "must"
+    },
+    {
+      "key": "US-003",
+      "title": "Route requests to the correct queue",
+      "as_a": "data owner",
+      "i_want": "requests routed to the correct queue",
+      "so_that": "I can process relevant requests",
+      "feature_ref": "FEAT-002",
+      "requirement_refs": [
+        "REQ-004"
+      ],
+      "priority": "must"
+    },
+    {
+      "key": "US-004",
+      "title": "Approve or reject a request",
+      "as_a": "approver",
+      "i_want": "to approve or reject a request",
+      "so_that": "access and release remain controlled",
+      "feature_ref": "FEAT-003",
+      "requirement_refs": [
+        "REQ-005",
+        "NFR-002",
+        "NFR-003"
+      ],
+      "priority": "must"
+    },
+    {
+      "key": "US-005",
+      "title": "Attach a fulfilment package",
+      "as_a": "data owner",
+      "i_want": "to attach a fulfilment package",
+      "so_that": "the requester receives the requested output",
+      "feature_ref": "FEAT-003",
+      "requirement_refs": [
+        "REQ-006"
+      ],
+      "priority": "should"
+    },
+    {
+      "key": "US-006",
+      "title": "Review request history",
+      "as_a": "auditor",
+      "i_want": "to review request history",
+      "so_that": "decisions and changes are traceable",
+      "feature_ref": "FEAT-004",
+      "requirement_refs": [
+        "REQ-007",
+        "NFR-003"
+      ],
+      "priority": "must"
+    },
+    {
+      "key": "US-007",
+      "title": "Configure routing rules",
+      "as_a": "administrator",
+      "i_want": "to configure routing rules",
+      "so_that": "request ownership can be maintained without code changes",
+      "feature_ref": "FEAT-002",
+      "requirement_refs": [
+        "REQ-008"
+      ],
+      "priority": "should"
+    },
+    {
+      "key": "US-008",
+      "title": "Monitor request volumes and ageing",
+      "as_a": "manager",
+      "i_want": "a dashboard of request volumes and ageing",
+      "so_that": "I can monitor operational performance",
+      "feature_ref": "FEAT-004",
+      "requirement_refs": [
+        "REQ-009"
+      ],
+      "priority": "should"
+    },
+    {
+      "key": "US-009",
+      "title": "Extract request fields from a description",
+      "as_a": "requester",
+      "i_want": "the system to propose request fields from my free-text description",
+      "so_that": "I do not have to re-key information",
+      "feature_ref": "FEAT-001",
+      "requirement_refs": [
+        "REQ-010"
+      ],
+      "priority": "could"
+    },
+    {
+      "key": "US-010",
+      "title": "Be notified of routing and decisions",
+      "as_a": "requester or data owner",
+      "i_want": "an in-application notification when a request is routed or decided",
+      "so_that": "I know when action is needed",
+      "feature_ref": "FEAT-002",
+      "requirement_refs": [
+        "REQ-011"
+      ],
+      "priority": "could"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "key": "AC-001-1",
+      "story_ref": "US-001",
+      "statement": "Required fields are validated."
+    },
+    {
+      "key": "AC-001-2",
+      "story_ref": "US-001",
+      "statement": "A unique request ID is generated."
+    },
+    {
+      "key": "AC-001-3",
+      "story_ref": "US-001",
+      "statement": "The requester can view the submitted request."
+    },
+    {
+      "key": "AC-002-1",
+      "story_ref": "US-002",
+      "statement": "Missing fields are shown with explanations."
+    },
+    {
+      "key": "AC-002-2",
+      "story_ref": "US-002",
+      "statement": "The request remains in clarification status until required details are supplied."
+    },
+    {
+      "key": "AC-003-1",
+      "story_ref": "US-003",
+      "statement": "Routing uses configured category and ownership rules."
+    },
+    {
+      "key": "AC-003-2",
+      "story_ref": "US-003",
+      "statement": "Unmatched requests enter an administrator queue."
+    },
+    {
+      "key": "AC-004-1",
+      "story_ref": "US-004",
+      "statement": "Only authorised roles can decide."
+    },
+    {
+      "key": "AC-004-2",
+      "story_ref": "US-004",
+      "statement": "A reason is recorded."
+    },
+    {
+      "key": "AC-004-3",
+      "story_ref": "US-004",
+      "statement": "Every decision is timestamped."
+    },
+    {
+      "key": "AC-005-1",
+      "story_ref": "US-005",
+      "statement": "Attachments are type and size checked."
+    },
+    {
+      "key": "AC-005-2",
+      "story_ref": "US-005",
+      "statement": "The package is associated with the request."
+    },
+    {
+      "key": "AC-005-3",
+      "story_ref": "US-005",
+      "statement": "Release requires approval."
+    },
+    {
+      "key": "AC-006-1",
+      "story_ref": "US-006",
+      "statement": "Actor, action, timestamp, and relevant status transition are recorded."
+    },
+    {
+      "key": "AC-006-2",
+      "story_ref": "US-006",
+      "statement": "History is viewable by authorised users."
+    },
+    {
+      "key": "AC-007-1",
+      "story_ref": "US-007",
+      "statement": "Rules can be added, edited, activated, and deactivated."
+    },
+    {
+      "key": "AC-007-2",
+      "story_ref": "US-007",
+      "statement": "Every rule change has an audit record."
+    },
+    {
+      "key": "AC-008-1",
+      "story_ref": "US-008",
+      "statement": "The dashboard filters by date, status, category, and owner."
+    },
+    {
+      "key": "AC-008-2",
+      "story_ref": "US-008",
+      "statement": "Figures match the underlying request records."
+    },
+    {
+      "key": "AC-009-1",
+      "story_ref": "US-009",
+      "statement": "Proposed fields are shown for the requester to confirm or correct."
+    },
+    {
+      "key": "AC-009-2",
+      "story_ref": "US-009",
+      "statement": "Proposed values are never saved without requester confirmation."
+    },
+    {
+      "key": "AC-010-1",
+      "story_ref": "US-010",
+      "statement": "Requesters and assigned owners see a notification when a request is routed or decided."
+    }
+  ]
+}

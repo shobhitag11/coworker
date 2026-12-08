@@ -1,0 +1,63 @@
+# Evaluation dataset for the Data Request Management pilot.
+# Expected outputs are taken from README section 3 (pilot) and section 14
+# (demonstration). Matching is keyword based so that the dataset can score
+# live model output whose keys or wording differ from the recorded scenario.
+name: data-request-management
+project:
+  key: DATA-EVAL
+  name: Data Request Management
+  problem_statement: >-
+    An energy and utilities organisation receives data requests from internal business teams and other
+    authorised stakeholders. Handling a request involves manual intake, clarification, classification,
+    identifying data owners, access checks, approvals, data retrieval, validation, response preparation and
+    audit logging.
+  desired_outcome: Streamline the data request lifecycle with validated intake, routing, approval and audit.
+  target_users: Requester, data owner, approver, administrator, auditor
+  constraints: Synthetic sample data only; no production data platforms.
+  systems: None in the pilot
+  success_measures: Time to triage; clarification rate; approval cycle time
+documents:
+  - pilots/data-request-management/requirements/business-brief.md
+  - pilots/data-request-management/requirements/sample-request-form.md
+  - pilots/data-request-management/requirements/routing-rules.csv
+answers_file: tests/fixtures/scenario/answers.json
+
+expected:
+  # README 14 step 3: discovery asks about these topics.
+  question_categories: [request_types, user_roles, approval_criteria, data_sources, response_formats]
+  # README 3.5 example stories: every keyword must appear in one story's text.
+  stories:
+    - [submit, request]
+    - [missing, information]
+    - [route]
+    - [approve, reject]
+    - [fulfilment, package]
+    - [history]
+    - [routing, rules]
+    - [dashboard]
+  # README 3.5 indicative acceptance criteria.
+  acceptance_criteria:
+    - [required, validated]
+    - [unique]
+    - [missing, explanation]
+    - [clarification]
+    - [unmatched, administrator]
+    - [reason]
+    - [timestamp]
+    - [type, size]
+    - [actor, timestamp]
+    - [activated, deactivated]
+    - [filter]
+  # README 14 step 7: the first increment covers submission, list/detail, owner assignment and approval.
+  first_increment_story_keywords:
+    - [submit]
+    - [route]
+    - [approve]
+
+thresholds:
+  schema_validity: 1.0
+  question_category_coverage: 0.8
+  story_coverage: 0.8
+  acceptance_criteria_coverage: 0.8
+  source_reference_validity: 1.0
+  blocking_findings: 0

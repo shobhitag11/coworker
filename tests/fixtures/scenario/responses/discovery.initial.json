@@ -1,0 +1,182 @@
+{
+  "brief": {
+    "key": "BRIEF-001",
+    "title": "Data Request Management",
+    "problem_statement": "An energy and utilities organisation receives data requests from internal business teams and other authorised stakeholders. Handling a request involves manual intake, clarification, classification, identifying data owners, access checks, approvals, data retrieval, validation, response preparation and audit logging. Requests arrive by e-mail and spreadsheet, are often incomplete, and are routed by hand.",
+    "business_objectives": [
+      {
+        "id": "OBJ-1",
+        "statement": "Provide a consistent, validated intake for data requests."
+      },
+      {
+        "id": "OBJ-2",
+        "statement": "Route complete requests to the configured data owner without manual triage."
+      },
+      {
+        "id": "OBJ-3",
+        "statement": "Keep access and release controlled through recorded human approval."
+      },
+      {
+        "id": "OBJ-4",
+        "statement": "Retain an auditable history of actions and decisions."
+      },
+      {
+        "id": "OBJ-5",
+        "statement": "Give managers visibility of request volume, ageing, status and turnaround."
+      }
+    ],
+    "users": [
+      {
+        "role": "Requester",
+        "description": "Submits a data request and tracks its status."
+      },
+      {
+        "role": "Data owner",
+        "description": "Reviews assigned requests and fulfils approved requests."
+      },
+      {
+        "role": "Approver",
+        "description": "Approves, rejects, or requests changes to access or release."
+      },
+      {
+        "role": "Administrator",
+        "description": "Manages request categories, routing rules, owner directory and reference data."
+      },
+      {
+        "role": "Auditor",
+        "description": "Reviews status history, decisions, and evidence."
+      }
+    ],
+    "in_scope": [
+      "Request submission and attachment upload.",
+      "AI-assisted extraction, classification, and clarification.",
+      "Configurable request categories and owner routing.",
+      "Request status lifecycle and task assignment.",
+      "Role-based review and approval screens.",
+      "Sample-data attachment and response preparation.",
+      "Notifications within the application.",
+      "Request history and audit events.",
+      "Dashboard for request volume, ageing, status, and turnaround.",
+      "Synthetic or explicitly approved sample data only."
+    ],
+    "out_of_scope": [
+      "Direct connection to production utility data platforms.",
+      "Autonomous release of sensitive data.",
+      "Complex enterprise identity federation beyond the approved development setup.",
+      "Automatic integration with every operating company's workflow tools.",
+      "Production-grade SLA commitments."
+    ],
+    "constraints": [
+      "Synthetic or explicitly approved sample data only.",
+      "No direct connection to production utility data platforms.",
+      "Sensitive data is never released autonomously; release requires a human approver.",
+      "Enterprise identity federation is out of scope for the pilot."
+    ],
+    "systems": [
+      "No production data platforms; synthetic sample data supplied by data owners."
+    ],
+    "success_measures": [
+      "Time from request submission to triage.",
+      "Percentage of requests returned for clarification.",
+      "Approval cycle time."
+    ],
+    "assumptions": [
+      {
+        "id": "ASM-1",
+        "statement": "Requests are submitted through a web form instead of e-mail.",
+        "source_refs": [
+          {
+            "kind": "project",
+            "ref": "desired_outcome"
+          }
+        ]
+      },
+      {
+        "id": "ASM-2",
+        "statement": "The owner of a request is determined by its category.",
+        "source_refs": [
+          {
+            "kind": "document",
+            "ref": "routing-rules.csv#chunk-0"
+          }
+        ]
+      },
+      {
+        "id": "ASM-3",
+        "statement": "The required intake fields are those marked required on the sample request form.",
+        "source_refs": [
+          {
+            "kind": "document",
+            "ref": "sample-request-form.md#chunk-0"
+          }
+        ]
+      }
+    ],
+    "open_issues": [
+      {
+        "id": "ISS-1",
+        "description": "Which roles may approve or reject requests, and what an approver must record, is not stated.",
+        "blocking": true
+      },
+      {
+        "id": "ISS-2",
+        "description": "Handling of categories without a configured owner is not stated.",
+        "blocking": true
+      }
+    ],
+    "source_refs": [
+      {
+        "kind": "project",
+        "ref": "problem_statement"
+      },
+      {
+        "kind": "document",
+        "ref": "business-brief.md#chunk-0"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "key": "Q-001",
+      "category": "request_types",
+      "blocking": true,
+      "question": "Which request categories must the first release support, and what should happen to a request whose category has no routing rule?",
+      "rationale": "The routing rules cover three categories while the sample form lists four; routing requirements cannot be written without this."
+    },
+    {
+      "key": "Q-002",
+      "category": "user_roles",
+      "blocking": true,
+      "question": "Which roles may approve or reject a request? May a data owner approve requests in their own queue?",
+      "rationale": "Approval authority determines the access-control requirements (ISS-1)."
+    },
+    {
+      "key": "Q-003",
+      "category": "approval_criteria",
+      "blocking": true,
+      "question": "What must an approver record when deciding, and can a decision be changed afterwards?",
+      "rationale": "Needed to define the decision record and the request lifecycle after a decision."
+    },
+    {
+      "key": "Q-004",
+      "category": "data_sources",
+      "blocking": false,
+      "question": "Will the pilot retrieve data from any platform, or do data owners attach permitted sample files manually?",
+      "rationale": "Determines whether fulfilment needs an integration."
+    },
+    {
+      "key": "Q-005",
+      "category": "response_formats",
+      "blocking": false,
+      "question": "Which response formats and maximum attachment size are acceptable for fulfilment packages?",
+      "rationale": "Needed for the attachment type and size checks."
+    },
+    {
+      "key": "Q-006",
+      "category": "user_roles",
+      "blocking": false,
+      "question": "The dashboard need refers to managers. Is a manager a separate role from the five user groups listed?",
+      "rationale": "The listed users do not include a manager."
+    }
+  ]
+}

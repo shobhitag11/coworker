@@ -1,0 +1,167 @@
+{
+ "tasks": [
+  {
+   "key": "TASK-001",
+   "title": "Scaffold the service",
+   "description": "Create the repository from the approved fullstack-fastapi-react template.",
+   "kind": "scaffold",
+   "story_refs": [],
+   "acceptance_criterion_refs": [],
+   "technical_refs": [
+    "ADR-001"
+   ],
+   "depends_on": [],
+   "estimate_points": 1,
+   "priority": "must",
+   "milestone": "Complete working application",
+   "milestone_order": 1,
+   "scaffold_template": "fullstack-fastapi-react",
+   "assignee_ref": "AGT-004"
+  },
+  {
+   "key": "TASK-002",
+   "title": "Data model, demo data and database session",
+   "description": "Models for users, rooms and bookings, the session factory and demo data.",
+   "kind": "implementation",
+   "story_refs": [
+    "US-001",
+    "US-002",
+    "US-003",
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1",
+    "AC-001-2",
+    "AC-001-3",
+    "AC-002-1",
+    "AC-002-2",
+    "AC-002-3",
+    "AC-003-1",
+    "AC-003-2",
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "technical_refs": [
+    "ADR-002",
+    "NFR-002"
+   ],
+   "depends_on": [
+    "TASK-001"
+   ],
+   "estimate_points": 2,
+   "priority": "must",
+   "milestone": "Complete working application",
+   "milestone_order": 1,
+   "assignee_ref": "AGT-004"
+  },
+  {
+   "key": "TASK-003",
+   "title": "Booking API with availability and overlap rules",
+   "description": "Rooms, availability, booking, cancellation and administration endpoints.",
+   "kind": "implementation",
+   "story_refs": [
+    "US-001",
+    "US-002",
+    "US-003",
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1",
+    "AC-001-2",
+    "AC-001-3",
+    "AC-002-1",
+    "AC-002-2",
+    "AC-002-3",
+    "AC-003-1",
+    "AC-003-2",
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "technical_refs": [
+    "ADR-003",
+    "ADR-004",
+    "NFR-001"
+   ],
+   "depends_on": [
+    "TASK-002"
+   ],
+   "estimate_points": 5,
+   "priority": "must",
+   "milestone": "Complete working application",
+   "milestone_order": 1,
+   "assignee_ref": "AGT-004"
+  },
+  {
+   "key": "TASK-004",
+   "title": "Frontend foundation: API client, UI kit and theme",
+   "description": "Typed fetch client with the signed-in user header, shared components and styles, including the availability grid styles.",
+   "kind": "implementation",
+   "story_refs": [
+    "US-001",
+    "US-002",
+    "US-003",
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1",
+    "AC-001-2",
+    "AC-001-3",
+    "AC-002-1",
+    "AC-002-2",
+    "AC-002-3",
+    "AC-003-1",
+    "AC-003-2",
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "technical_refs": [
+    "ADR-001"
+   ],
+   "depends_on": [
+    "TASK-001"
+   ],
+   "estimate_points": 2,
+   "priority": "must",
+   "milestone": "Complete working application",
+   "milestone_order": 1,
+   "assignee_ref": "AGT-005"
+  },
+  {
+   "key": "TASK-005",
+   "title": "Screens: day grid, booking, my bookings and room administration",
+   "description": "React screens for every role and journey.",
+   "kind": "implementation",
+   "story_refs": [
+    "US-001",
+    "US-002",
+    "US-003",
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1",
+    "AC-001-2",
+    "AC-001-3",
+    "AC-002-1",
+    "AC-002-2",
+    "AC-002-3",
+    "AC-003-1",
+    "AC-003-2",
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "technical_refs": [
+    "ADR-001"
+   ],
+   "depends_on": [
+    "TASK-003",
+    "TASK-004"
+   ],
+   "estimate_points": 5,
+   "priority": "must",
+   "milestone": "Complete working application",
+   "milestone_order": 1,
+   "assignee_ref": "AGT-005"
+  }
+ ],
+ "stories_without_tasks": []
+}

@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^AC-\\d{3}-\\d{1,2}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "story_ref": {
+      "pattern": "^US-\\d{3}$",
+      "title": "Story Ref",
+      "type": "string"
+    },
+    "statement": {
+      "title": "Statement",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "story_ref",
+    "statement"
+  ],
+  "title": "AcceptanceCriterion",
+  "type": "object"
+}

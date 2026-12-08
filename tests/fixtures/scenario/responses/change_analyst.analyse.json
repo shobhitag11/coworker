@@ -1,0 +1,61 @@
+{
+  "summary": "Add an urgency filter to the request list so data owners can handle urgent requests first.",
+  "change_type": "enhancement",
+  "risk": "low",
+  "impact_notes": [
+    "Request list API (GET /api/requests) gains an optional urgency parameter",
+    "No data model change"
+  ],
+  "regression_scope": "Request submission, clarification, routing and approval journeys must still pass.",
+  "requirements": [],
+  "stories": [
+    {
+      "key": "US-011",
+      "title": "Filter requests by urgency",
+      "as_a": "data owner",
+      "i_want": "to filter the request list by urgency",
+      "so_that": "I can handle urgent requests first",
+      "feature_ref": "FEAT-002",
+      "requirement_refs": [
+        "REQ-004"
+      ],
+      "priority": "must"
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "key": "AC-011-1",
+      "story_ref": "US-011",
+      "statement": "The request list can be filtered by urgency."
+    },
+    {
+      "key": "AC-011-2",
+      "story_ref": "US-011",
+      "statement": "Requests with other urgencies are excluded from a filtered list."
+    }
+  ],
+  "tasks": [
+    {
+      "key": "TASK-013",
+      "title": "Urgency filter on the request list",
+      "description": "Add an optional `urgency` query parameter to GET /api/requests in backend/app/api/requests.py and filter the visible requests by it.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-011"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-011-1",
+        "AC-011-2"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "estimate_points": 2,
+      "priority": "must",
+      "milestone": "Change: Urgency filter",
+      "milestone_order": 1002,
+      "assignee_ref": "AGT-004"
+    }
+  ]
+}

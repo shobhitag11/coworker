@@ -1,0 +1,15 @@
+# Delivery plan
+
+| Order | Task | Kind | Milestone | Points | Depends on | Stories / technical refs | Status |
+|---|---|---|---|---|---|---|---|
+{% for t in tasks %}
+| {{ loop.index }} | **{{ t.content.key }}** {{ t.content.title }} | {{ t.content.kind }} | {{ t.content.milestone }} | {{ t.content.estimate_points }} | {{ t.content.depends_on | join(", ") or "-" }} | {{ (t.content.story_refs + t.content.technical_refs) | join(", ") }} | {{ t.status }} |
+{% endfor %}
+
+{% if stories_without_tasks %}
+## Stories intentionally without tasks
+
+{% for s in stories_without_tasks %}
+- {{ s.story_ref }}: {{ s.reason }}
+{% endfor %}
+{% endif %}

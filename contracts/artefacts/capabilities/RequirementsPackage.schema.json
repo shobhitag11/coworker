@@ -1,0 +1,319 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^AC-\\d{3}-\\d{1,2}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "story_ref": {
+          "pattern": "^US-\\d{3}$",
+          "title": "Story Ref",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "story_ref",
+        "statement"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "Epic": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^EPIC-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "requirement_refs"
+      ],
+      "title": "Epic",
+      "type": "object"
+    },
+    "Feature": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^FEAT-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "epic_ref": {
+          "pattern": "^EPIC-\\d{3}$",
+          "title": "Epic Ref",
+          "type": "string"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "epic_ref",
+        "requirement_refs"
+      ],
+      "title": "Feature",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^(REQ|NFR)-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "functional",
+            "non_functional"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could",
+            "wont"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "objective_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objective Refs",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "type",
+        "priority",
+        "source_refs"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "brief",
+            "clarification",
+            "artefact",
+            "project",
+            "standard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "description": "Document filename, artefact key, question key or standard id",
+          "title": "Ref",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "UserStory": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^US-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "as_a": {
+          "title": "As A",
+          "type": "string"
+        },
+        "i_want": {
+          "title": "I Want",
+          "type": "string"
+        },
+        "so_that": {
+          "title": "So That",
+          "type": "string"
+        },
+        "feature_ref": {
+          "pattern": "^FEAT-\\d{3}$",
+          "title": "Feature Ref",
+          "type": "string"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could",
+            "wont"
+          ],
+          "title": "Priority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "as_a",
+        "i_want",
+        "so_that",
+        "feature_ref",
+        "requirement_refs",
+        "priority"
+      ],
+      "title": "UserStory",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Business Analyst: requirements, EPICs, features, stories, acceptance criteria.",
+  "properties": {
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "minItems": 1,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "epics": {
+      "items": {
+        "$ref": "#/$defs/Epic"
+      },
+      "minItems": 1,
+      "title": "Epics",
+      "type": "array"
+    },
+    "features": {
+      "items": {
+        "$ref": "#/$defs/Feature"
+      },
+      "minItems": 1,
+      "title": "Features",
+      "type": "array"
+    },
+    "stories": {
+      "items": {
+        "$ref": "#/$defs/UserStory"
+      },
+      "minItems": 1,
+      "title": "Stories",
+      "type": "array"
+    },
+    "acceptance_criteria": {
+      "items": {
+        "$ref": "#/$defs/AcceptanceCriterion"
+      },
+      "minItems": 1,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    }
+  },
+  "required": [
+    "requirements",
+    "epics",
+    "features",
+    "stories",
+    "acceptance_criteria"
+  ],
+  "title": "RequirementsPackage",
+  "type": "object"
+}

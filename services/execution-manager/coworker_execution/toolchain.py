@@ -1,0 +1,72 @@
+"""Local toolchain for building and testing generated applications (no Docker).
+
+``ensure`` creates, once, under ``<data_dir>/toolchain``:
+
+* ``venv/``      a Python 3.11 virtual environment with the approved, fully pinned dependency set
+                 (``infra/toolchain/requirements.lock``);
+* ``frontend/``  the approved frontend packages installed from the lockfile (``npm ci``).
+
+Generated applications can only use what is installed here: build and test steps run with package
+installation disabled (see ``sandbox.py``). Run it with ``make toolchain``.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess  # nosec B404 - fixed argument vectors only
+import sys
+from pathlib import Path
+
+from coworker_core.settings import REPO_ROOT, Settings, get_settings
+
+LOCK_DIR = REPO_ROOT / "infra" / "toolchain"
+PYTHON_VERSION = "3.11"
+
+
+class ToolchainMissing(RuntimeError):
+    """The toolchain has not been installed. Not retryable; run ``make toolchain``."""
+
+
+def venv_bin(toolchain: Path) -> Path:
+    return toolchain / "venv" / ("Scripts" if sys.platform == "win32" else "bin")
+
+
+def is_ready(toolchain: Path) -> bool:
+    return ((venv_bin(toolchain) / "uvicorn").exists() and (venv_bin(toolchain) / "pytest").exists()
+            and (toolchain / "frontend" / "node_modules" / "vite").exists())
+
+
+def _run(*args: str, cwd: Path | None = None) -> None:
+    print("+", " ".join(args), flush=True)
+    subprocess.run(args, cwd=cwd, check=True)  # noqa: S603  # nosec B603 - fixed argument vectors
+
+
+def ensure(settings: Settings | None = None) -> Path:
+    toolchain = (settings or get_settings()).toolchain_dir
+    if is_ready(toolchain):
+        return toolchain
+    toolchain.mkdir(parents=True, exist_ok=True)
+    uv, npm = shutil.which("uv"), shutil.which("npm")
+    if not npm or not shutil.which("node"):
+        raise ToolchainMissing("Node.js 20+ (node and npm) is required to build generated frontends")
+    venv = toolchain / "venv"
+    if not (venv_bin(toolchain) / "python").exists():
+        if uv:
+            _run(uv, "venv", "--python", PYTHON_VERSION, str(venv))
+        else:
+            _run(f"python{PYTHON_VERSION}", "-m", "venv", str(venv))
+    python = str(venv_bin(toolchain) / "python")
+    if uv:
+        _run(uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
+    else:
+        _run(python, "-m", "pip", "install", "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
+    frontend = toolchain / "frontend"
+    frontend.mkdir(exist_ok=True)
+    for name in ("package.json", "package-lock.json"):
+        shutil.copy2(LOCK_DIR / "frontend" / name, frontend / name)
+    _run(npm, "ci", "--no-audit", "--no-fund", cwd=frontend)
+    return toolchain
+
+
+if __name__ == "__main__":
+    print("Toolchain ready:", ensure())

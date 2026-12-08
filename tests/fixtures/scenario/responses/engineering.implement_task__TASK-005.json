@@ -1,0 +1,33 @@
+{
+  "summary": "Add the approval service and decision endpoint; extend schemas with decisions.",
+  "changes": [
+    {
+      "path": "backend/app/services/approvals.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-005/app/services/approvals.py"
+      }
+    },
+    {
+      "path": "backend/app/api/decisions.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-005/app/api/decisions.py"
+      }
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-005/app/schemas.py"
+      }
+    },
+    {
+      "path": "backend/app/main.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-005/app/main.py"
+      }
+    }
+  ]
+}

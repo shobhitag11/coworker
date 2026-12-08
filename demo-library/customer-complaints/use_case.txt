@@ -1,0 +1,1 @@
+Build a customer complaint management app for a utility: agents log complaints with category and severity, complaints are assigned to a resolution team by category, teams update status with notes, and supervisors see open complaints by age.

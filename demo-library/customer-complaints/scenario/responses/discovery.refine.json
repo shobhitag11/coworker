@@ -1,0 +1,91 @@
+{
+ "brief": {
+  "key": "BRIEF-001",
+  "title": "Customer Complaint Management",
+  "problem_statement": "A utility's customer service agents receive complaints by phone and e-mail. They are tracked in spreadsheets, routed by hand to the right team and nobody sees how long complaints have been open.",
+  "business_objectives": [
+   {
+    "id": "OBJ-1",
+    "statement": "Record every complaint consistently with a category and severity."
+   },
+   {
+    "id": "OBJ-2",
+    "statement": "Route each complaint to the right resolution team without manual triage."
+   },
+   {
+    "id": "OBJ-3",
+    "statement": "Keep a visible history of what each team did."
+   },
+   {
+    "id": "OBJ-4",
+    "statement": "Show supervisors which complaints have been open the longest."
+   }
+  ],
+  "users": [
+   {
+    "role": "Support agent",
+    "description": "Logs complaints received from customers."
+   },
+   {
+    "role": "Resolution team member",
+    "description": "Works the queue of their own team and updates status with notes."
+   },
+   {
+    "role": "Supervisor",
+    "description": "Monitors open complaints by age and closes resolved complaints."
+   }
+  ],
+  "in_scope": [
+   "Logging complaints with category and severity.",
+   "Automatic assignment to a resolution team.",
+   "Status updates with mandatory notes and a history.",
+   "Supervisor view of open complaints by age."
+  ],
+  "out_of_scope": [
+   "Customer self-service portal.",
+   "Billing system integration.",
+   "Enterprise identity."
+  ],
+  "constraints": [
+   "Synthetic demo data only.",
+   "Roles and team boundaries are enforced by the server."
+  ],
+  "systems": [
+   "No external systems; the application is self-contained with synthetic demo data."
+  ],
+  "success_measures": [
+   "Share of complaints resolved within three days.",
+   "Number of complaints open over a week."
+  ],
+  "assumptions": [
+   {
+    "id": "ASM-1",
+    "statement": "Each category maps to exactly one resolution team.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   },
+   {
+    "id": "ASM-2",
+    "statement": "Only a supervisor may close a resolved complaint.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   }
+  ],
+  "open_issues": [],
+  "source_refs": [
+   {
+    "kind": "project",
+    "ref": "problem_statement"
+   }
+  ]
+ },
+ "questions": []
+}

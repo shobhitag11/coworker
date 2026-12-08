@@ -1,0 +1,225 @@
+{
+  "test_plan": {
+    "key": "TP-001",
+    "scope": "Milestone 1 vertical slice: US-001, US-002, US-003 and US-004.",
+    "strategy": "API tests through FastAPI TestClient against an isolated SQLite database per test, plus one end-to-end journey through the server-rendered pages. Each acceptance criterion has at least one test case.",
+    "test_levels": [
+      "api",
+      "end_to_end"
+    ],
+    "entry_criteria": [
+      "Build gate passed in the sandbox."
+    ],
+    "exit_criteria": [
+      "All test cases pass.",
+      "No blocking static-analysis, SAST, secret or dependency findings."
+    ],
+    "story_refs": [
+      "US-001",
+      "US-002",
+      "US-003",
+      "US-004"
+    ]
+  },
+  "test_cases": [
+    {
+      "key": "TC-001",
+      "title": "Required fields are validated",
+      "level": "api",
+      "story_refs": [
+        "US-001"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-1"
+      ],
+      "test_file": "tests/acceptance/test_submission.py",
+      "test_function": "test_required_fields_are_validated"
+    },
+    {
+      "key": "TC-002",
+      "title": "Unique request ID is generated",
+      "level": "api",
+      "story_refs": [
+        "US-001"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-2"
+      ],
+      "test_file": "tests/acceptance/test_submission.py",
+      "test_function": "test_unique_request_id_is_generated"
+    },
+    {
+      "key": "TC-003",
+      "title": "Requester can view the submitted request",
+      "level": "api",
+      "story_refs": [
+        "US-001"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-3"
+      ],
+      "test_file": "tests/acceptance/test_submission.py",
+      "test_function": "test_requester_can_view_submitted_request"
+    },
+    {
+      "key": "TC-004",
+      "title": "Missing fields are shown with explanations",
+      "level": "api",
+      "story_refs": [
+        "US-002"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-002-1"
+      ],
+      "test_file": "tests/acceptance/test_clarification.py",
+      "test_function": "test_missing_fields_are_shown_with_explanations"
+    },
+    {
+      "key": "TC-005",
+      "title": "Request stays in clarification until details are supplied",
+      "level": "api",
+      "story_refs": [
+        "US-002"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-002-2"
+      ],
+      "test_file": "tests/acceptance/test_clarification.py",
+      "test_function": "test_request_stays_in_clarification_until_details_supplied"
+    },
+    {
+      "key": "TC-006",
+      "title": "Routing uses configured category rules",
+      "level": "api",
+      "story_refs": [
+        "US-003"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-003-1"
+      ],
+      "test_file": "tests/acceptance/test_routing.py",
+      "test_function": "test_routing_uses_configured_category_rules"
+    },
+    {
+      "key": "TC-007",
+      "title": "Unmatched requests enter the administrator queue",
+      "level": "api",
+      "story_refs": [
+        "US-003"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-003-2"
+      ],
+      "test_file": "tests/acceptance/test_routing.py",
+      "test_function": "test_unmatched_requests_enter_administrator_queue"
+    },
+    {
+      "key": "TC-008",
+      "title": "Only authorised roles can decide",
+      "level": "api",
+      "story_refs": [
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-004-1"
+      ],
+      "test_file": "tests/acceptance/test_approval.py",
+      "test_function": "test_only_authorised_roles_can_decide"
+    },
+    {
+      "key": "TC-009",
+      "title": "Decision reason is recorded",
+      "level": "api",
+      "story_refs": [
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-004-2"
+      ],
+      "test_file": "tests/acceptance/test_approval.py",
+      "test_function": "test_decision_reason_is_recorded"
+    },
+    {
+      "key": "TC-010",
+      "title": "Every decision is timestamped",
+      "level": "api",
+      "story_refs": [
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-004-3"
+      ],
+      "test_file": "tests/acceptance/test_approval.py",
+      "test_function": "test_every_decision_is_timestamped"
+    },
+    {
+      "key": "TC-011",
+      "title": "Submission, clarification and approval journey in the UI",
+      "level": "end_to_end",
+      "story_refs": [
+        "US-001",
+        "US-002",
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-1",
+        "AC-001-3",
+        "AC-002-2",
+        "AC-004-1"
+      ],
+      "test_file": "tests/acceptance/test_web_journey.py",
+      "test_function": "test_web_submission_clarification_and_approval_journey"
+    }
+  ],
+  "files": [
+    {
+      "path": "backend/tests/acceptance/__init__.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/__init__.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/conftest.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/conftest.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/test_submission.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/test_submission.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/test_clarification.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/test_clarification.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/test_routing.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/test_routing.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/test_approval.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/test_approval.py"
+      }
+    },
+    {
+      "path": "backend/tests/acceptance/test_web_journey.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/acceptance/test_web_journey.py"
+      }
+    }
+  ]
+}

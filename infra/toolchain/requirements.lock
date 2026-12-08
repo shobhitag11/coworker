@@ -1,0 +1,77 @@
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.16.0
+    # via
+    #   httpx
+    #   starlette
+bandit==1.8.0
+    # via -r infra/toolchain/requirements.in
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+click==8.5.1
+    # via uvicorn
+fastapi==0.115.6
+    # via -r infra/toolchain/requirements.in
+greenlet==3.5.6
+    # via sqlalchemy
+h11==0.16.0
+    # via
+    #   httpcore
+    #   uvicorn
+httpcore==1.0.9
+    # via httpx
+httpx==0.28.1
+    # via -r infra/toolchain/requirements.in
+idna==3.20
+    # via
+    #   anyio
+    #   httpx
+iniconfig==2.3.1
+    # via pytest
+jinja2==3.1.4
+    # via -r infra/toolchain/requirements.in
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+mdurl==0.1.2
+    # via markdown-it-py
+packaging==26.4
+    # via pytest
+pluggy==1.7.0
+    # via pytest
+pydantic==2.10.3
+    # via
+    #   -r infra/toolchain/requirements.in
+    #   fastapi
+pydantic-core==2.27.1
+    # via pydantic
+pygments==2.21.0
+    # via rich
+pytest==8.3.4
+    # via -r infra/toolchain/requirements.in
+python-multipart==0.0.19
+    # via -r infra/toolchain/requirements.in
+pyyaml==6.0.4
+    # via bandit
+rich==15.0.0
+    # via bandit
+ruff==0.8.4
+    # via -r infra/toolchain/requirements.in
+sqlalchemy==2.0.36
+    # via -r infra/toolchain/requirements.in
+starlette==0.41.3
+    # via fastapi
+stevedore==5.10.0
+    # via bandit
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   fastapi
+    #   pydantic
+    #   pydantic-core
+    #   sqlalchemy
+uvicorn==0.32.1
+    # via -r infra/toolchain/requirements.in

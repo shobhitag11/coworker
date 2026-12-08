@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^DEF-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "major",
+        "minor"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "fixed",
+        "verified",
+        "unresolved"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "test_case_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Test Case Ref"
+    },
+    "test_execution_ref": {
+      "pattern": "^TE-\\d{3}$",
+      "title": "Test Execution Ref",
+      "type": "string"
+    },
+    "fix_source_change_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fix Source Change Ref"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "description",
+    "severity",
+    "status",
+    "test_execution_ref"
+  ],
+  "title": "Defect",
+  "type": "object"
+}

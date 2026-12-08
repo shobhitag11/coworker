@@ -1,0 +1,18 @@
+{
+  "verdict": "approve_with_recommendations",
+  "summary": "The work covers the main governance needs; a few access and audit details should be tightened.",
+  "comments": [
+    {
+      "severity": "minor",
+      "text": "Role names should be validated against the allowed list on every request."
+    },
+    {
+      "severity": "praise",
+      "text": "Decision reasons and timestamps are recorded for every outcome."
+    }
+  ],
+  "recommendations": [
+    "Validate the request category against the configured list before routing.",
+    "Record the actor and status transition for every state change."
+  ]
+}

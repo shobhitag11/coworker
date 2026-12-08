@@ -1,0 +1,47 @@
+{
+  "summary": "Add demo identity, schemas, submission/validation/clarification service and the requests API.",
+  "changes": [
+    {
+      "path": "backend/app/identity.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-004/app/identity.py"
+      }
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-004/app/schemas.py"
+      }
+    },
+    {
+      "path": "backend/app/services/requests.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-004/app/services/requests.py"
+      }
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-004/app/api/__init__.py"
+      }
+    },
+    {
+      "path": "backend/app/api/requests.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-004/app/api/requests.py"
+      }
+    },
+    {
+      "path": "backend/app/main.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-004/app/main.py"
+      }
+    }
+  ]
+}

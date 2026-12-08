@@ -1,0 +1,107 @@
+[project]
+name = "ey-digital-coworker"
+version = "0.1.0"
+description = "EY Digital Co-worker - governed software delivery co-worker (MVP)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0.30,<2.1",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.8,<3",
+    "pydantic-settings>=2.4",
+    "pyjwt>=2.9",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "pypdf>=4.3",
+    "python-docx>=1.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+# The repository follows the layout in README section 9. Each top-level area
+# contributes one importable Python package; hatch maps them into one wheel.
+[tool.hatch.build.targets.wheel]
+packages = [
+    "apps/api/coworker_api",
+    "services/core/coworker_core",
+    "services/orchestrator/coworker_orchestrator",
+    "services/model-gateway/coworker_model_gateway",
+    "services/knowledge/coworker_knowledge",
+    "services/execution-manager/coworker_execution",
+    "agents/coworker_agents",
+    "contracts/coworker_contracts",
+    "integrations/git/coworker_git",
+    "integrations/identity/coworker_identity",
+]
+
+[tool.hatch.build]
+dev-mode-dirs = [
+    "apps/api",
+    "services/core",
+    "services/orchestrator",
+    "services/model-gateway",
+    "services/knowledge",
+    "services/execution-manager",
+    "agents",
+    "contracts",
+    "integrations/git",
+    "integrations/identity",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [
+    "apps/api",
+    "services/core",
+    "services/orchestrator",
+    "services/model-gateway",
+    "services/knowledge",
+    "services/execution-manager",
+    "agents",
+    "contracts",
+    "integrations/git",
+    "integrations/identity",
+]
+markers = [
+    "sandbox: requires Docker and the sandbox image (deselect with -m 'not sandbox')",
+]
+addopts = "-ra"
+norecursedirs = ["fixtures", ".*", "node_modules"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = [
+    "tests/fixtures",
+    "templates/app-scaffold",
+    "demo-library/*/app",
+    "demo-library/*/scenario",
+    "apps/web",
+    "var",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "coworker_api", "coworker_core", "coworker_orchestrator", "coworker_model_gateway", "coworker_knowledge",
+    "coworker_execution", "coworker_agents", "coworker_contracts", "coworker_git", "coworker_identity", "tests",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]

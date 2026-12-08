@@ -1,0 +1,165 @@
+[
+ {
+  "name": "Agents log a complaint and it is routed by category",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/complaints",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 201,
+    "contains": "Water Quality",
+    "json": {
+     "customer_name": "Dana Whitmore",
+     "contact": "dana@mail.example",
+     "account_number": "AC-1",
+     "category": "Water Quality",
+     "severity": "high",
+     "description": "Water is cloudy and tastes of metal since Monday."
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 422,
+    "json": {
+     "customer_name": "Dana Whitmore",
+     "contact": "dana@mail.example",
+     "category": "Gardening",
+     "severity": "high",
+     "description": "Not a real category for this utility."
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 403,
+    "json": {
+     "customer_name": "Dana Whitmore",
+     "contact": "dana@mail.example",
+     "category": "Billing",
+     "severity": "low",
+     "description": "Only agents may log complaints."
+    }
+   }
+  ]
+ },
+ {
+  "name": "A team only sees and updates its own queue",
+  "steps": [
+   {
+    "method": "GET",
+    "path": "/api/complaints",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 200,
+    "contains": "Billing"
+   },
+   {
+    "method": "GET",
+    "path": "/api/complaints/3",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 404
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints/3/updates",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 404,
+    "json": {
+     "status": "resolved",
+     "note": "Not my queue"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Status updates need a note and a valid transition; only supervisors close",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/complaints/1/updates",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 422,
+    "json": {
+     "status": "resolved",
+     "note": ""
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints/1/updates",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 200,
+    "contains": "resolved",
+    "json": {
+     "status": "resolved",
+     "note": "Duplicate charge refunded"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints/1/updates",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 403,
+    "json": {
+     "status": "closed",
+     "note": "Closing"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints/1/updates",
+    "headers": {
+     "X-User-Id": "7"
+    },
+    "expect": 200,
+    "contains": "closed",
+    "json": {
+     "status": "closed",
+     "note": "Confirmed with customer"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Supervisors see open complaints by age; others cannot",
+  "steps": [
+   {
+    "method": "GET",
+    "path": "/api/supervisor/open",
+    "headers": {
+     "X-User-Id": "7"
+    },
+    "expect": 200,
+    "contains": "buckets"
+   },
+   {
+    "method": "GET",
+    "path": "/api/supervisor/open",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 403
+   }
+  ]
+ }
+]

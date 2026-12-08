@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Data requests</h1>
+  {% if identity.role == "requester" %}<a class="button" href="/requests/new">New request</a>{% endif %}
+</div>
+{% if items %}
+<table>
+  <thead><tr><th>Reference</th><th>Title</th><th>Category</th><th>Status</th><th>Queue</th><th>Owner</th><th>Submitted</th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td><a href="/requests/{{ item.reference }}">{{ item.reference }}</a></td>
+      <td>{{ item.title or "-" }}</td>
+      <td>{{ item.category or "-" }}</td>
+      <td><span class="status status-{{ item.status|lower }}">{{ item.status }}</span></td>
+      <td>{{ item.assigned_queue or "-" }}</td>
+      <td>{{ item.assigned_owner or "-" }}</td>
+      <td>{{ item.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No requests to show for this identity.</p>
+{% endif %}
+{% endblock %}

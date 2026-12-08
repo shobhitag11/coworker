@@ -1,0 +1,197 @@
+{
+  "$defs": {
+    "FileChange": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "create",
+            "update",
+            "delete"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full file content for create/update",
+          "title": "Content"
+        }
+      },
+      "required": [
+        "path",
+        "action"
+      ],
+      "title": "FileChange",
+      "type": "object"
+    },
+    "TestCase": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^TC-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "unit",
+            "api",
+            "integration",
+            "end_to_end"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Story Refs",
+          "type": "array"
+        },
+        "acceptance_criterion_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Acceptance Criterion Refs",
+          "type": "array"
+        },
+        "test_file": {
+          "pattern": "^tests/[A-Za-z0-9_/]+\\.py$",
+          "title": "Test File",
+          "type": "string"
+        },
+        "test_function": {
+          "pattern": "^test_[A-Za-z0-9_]+$",
+          "title": "Test Function",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "level",
+        "story_refs",
+        "acceptance_criterion_refs",
+        "test_file",
+        "test_function"
+      ],
+      "title": "TestCase",
+      "type": "object"
+    },
+    "TestPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^TP-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "strategy": {
+          "title": "Strategy",
+          "type": "string"
+        },
+        "test_levels": {
+          "items": {
+            "enum": [
+              "unit",
+              "api",
+              "integration",
+              "end_to_end"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Test Levels",
+          "type": "array"
+        },
+        "entry_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Entry Criteria",
+          "type": "array"
+        },
+        "exit_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Exit Criteria",
+          "type": "array"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Story Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "scope",
+        "strategy",
+        "test_levels",
+        "story_refs"
+      ],
+      "title": "TestPlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "QA: test plan, test cases, and the automated test code that implements them.",
+  "properties": {
+    "test_plan": {
+      "$ref": "#/$defs/TestPlan"
+    },
+    "test_cases": {
+      "items": {
+        "$ref": "#/$defs/TestCase"
+      },
+      "minItems": 1,
+      "title": "Test Cases",
+      "type": "array"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/FileChange"
+      },
+      "minItems": 1,
+      "title": "Files",
+      "type": "array"
+    }
+  },
+  "required": [
+    "test_plan",
+    "test_cases",
+    "files"
+  ],
+  "title": "QaOutput",
+  "type": "object"
+}

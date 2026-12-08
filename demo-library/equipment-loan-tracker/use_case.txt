@@ -1,0 +1,1 @@
+Build an equipment loan tracker for our engineering teams: staff can browse available equipment, request a loan with start and due dates, managers approve or reject requests, and everyone can see overdue loans on a dashboard.

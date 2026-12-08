@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "TechnologyChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "area": {
+          "title": "Area",
+          "type": "string"
+        },
+        "catalogue_id": {
+          "description": "Identifier from the approved technology catalogue",
+          "title": "Catalogue Id",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "adr_ref": {
+          "anyOf": [
+            {
+              "pattern": "^ADR-\\d{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adr Ref"
+        }
+      },
+      "required": [
+        "area",
+        "catalogue_id",
+        "rationale"
+      ],
+      "title": "TechnologyChoice",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^ARCH-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "overview": {
+      "title": "Overview",
+      "type": "string"
+    },
+    "context": {
+      "title": "Context",
+      "type": "string"
+    },
+    "technology_choices": {
+      "items": {
+        "$ref": "#/$defs/TechnologyChoice"
+      },
+      "minItems": 1,
+      "title": "Technology Choices",
+      "type": "array"
+    },
+    "security_design": {
+      "title": "Security Design",
+      "type": "string"
+    },
+    "deployment_view": {
+      "title": "Deployment View",
+      "type": "string"
+    },
+    "diagram_mermaid": {
+      "description": "Mermaid flowchart source of the logical architecture",
+      "title": "Diagram Mermaid",
+      "type": "string"
+    },
+    "requirement_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Requirement Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "overview",
+    "context",
+    "technology_choices",
+    "security_design",
+    "deployment_view",
+    "diagram_mermaid",
+    "requirement_refs"
+  ],
+  "title": "ArchitectureDocument",
+  "type": "object"
+}

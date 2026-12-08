@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Local configuration and secrets
+.env
+apps/web/.env.local
+# Runtime data (object store, repositories, workspaces, evaluation reports)
+var/
+# Web
+apps/web/node_modules/
+apps/web/.next/
+apps/web/next-env.d.ts
+apps/web/*.tsbuildinfo
+.DS_Store

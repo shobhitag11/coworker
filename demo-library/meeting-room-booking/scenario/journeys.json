@@ -1,0 +1,170 @@
+[
+ {
+  "name": "Employees see rooms and availability for a day",
+  "steps": [
+   {
+    "method": "GET",
+    "path": "/api/rooms",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 200,
+    "contains": "Everest"
+   },
+   {
+    "method": "GET",
+    "path": "/api/availability?day={date+1}&min_capacity=10",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 200,
+    "contains": "free_slots"
+   }
+  ]
+ },
+ {
+  "name": "Book a slot; double-booking and invalid bookings are refused",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/bookings",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 201,
+    "contains": "confirmed",
+    "json": {
+     "room_id": 5,
+     "day": "{date+2}",
+     "start": "10:00",
+     "end": "11:00",
+     "purpose": "Town hall"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/bookings",
+    "headers": {
+     "X-User-Id": "2"
+    },
+    "expect": 409,
+    "contains": "already booked",
+    "json": {
+     "room_id": 5,
+     "day": "{date+2}",
+     "start": "10:30",
+     "end": "11:30",
+     "purpose": "Overlap"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/bookings",
+    "headers": {
+     "X-User-Id": "2"
+    },
+    "expect": 201,
+    "json": {
+     "room_id": 5,
+     "day": "{date+2}",
+     "start": "11:00",
+     "end": "12:00",
+     "purpose": "Back to back"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/bookings",
+    "headers": {
+     "X-User-Id": "2"
+    },
+    "expect": 422,
+    "json": {
+     "room_id": 5,
+     "day": "{date+2}",
+     "start": "07:00",
+     "end": "08:30",
+     "purpose": "Too early"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Only the owner or an admin cancels a booking",
+  "steps": [
+   {
+    "method": "DELETE",
+    "path": "/api/bookings/5",
+    "headers": {
+     "X-User-Id": "2"
+    },
+    "expect": 403
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/bookings/5",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 200,
+    "contains": "cancelled"
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/bookings/5",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 409
+   }
+  ]
+ },
+ {
+  "name": "Only administrators manage rooms",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/rooms",
+    "headers": {
+     "X-User-Id": "1"
+    },
+    "expect": 403,
+    "json": {
+     "name": "Fuji",
+     "capacity": 10,
+     "floor": "Floor 4",
+     "amenities": "Projector"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/rooms",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 201,
+    "contains": "Fuji",
+    "json": {
+     "name": "Fuji",
+     "capacity": 10,
+     "floor": "Floor 4",
+     "amenities": "Projector"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/rooms",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 409,
+    "json": {
+     "name": "Fuji",
+     "capacity": 10,
+     "floor": "Floor 4",
+     "amenities": "Projector"
+    }
+   }
+  ]
+ }
+]

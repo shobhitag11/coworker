@@ -1,0 +1,44 @@
+{
+  "test_plan": {
+    "key": "TP-001",
+    "scope": "Urgency filter change (US-011) plus the existing regression suite.",
+    "strategy": "Keep all earlier acceptance tests as the regression suite; add one API test for the filter.",
+    "test_levels": [
+      "api"
+    ],
+    "entry_criteria": [
+      "Build gate passed"
+    ],
+    "exit_criteria": [
+      "All tests pass"
+    ],
+    "story_refs": [
+      "US-011"
+    ]
+  },
+  "test_cases": [
+    {
+      "key": "TC-012",
+      "title": "Request list can be filtered by urgency",
+      "level": "api",
+      "story_refs": [
+        "US-011"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-011-1",
+        "AC-011-2"
+      ],
+      "test_file": "tests/acceptance/test_urgency_filter.py",
+      "test_function": "test_filter_by_urgency"
+    }
+  ],
+  "files": [
+    {
+      "path": "backend/tests/acceptance/test_urgency_filter.py",
+      "action": "create",
+      "content": {
+        "$file": "QA/tests/change/test_urgency_filter.py"
+      }
+    }
+  ]
+}

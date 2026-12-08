@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "EngineeringTask": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^TASK-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "scaffold",
+            "implementation",
+            "infrastructure",
+            "security",
+            "observability"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Story Refs",
+          "type": "array"
+        },
+        "acceptance_criterion_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acceptance Criterion Refs",
+          "type": "array"
+        },
+        "technical_refs": {
+          "description": "ADR or non-functional requirement keys for technical tasks (README section 6)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Technical Refs",
+          "type": "array"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "estimate_points": {
+          "maximum": 13,
+          "minimum": 1,
+          "title": "Estimate Points",
+          "type": "integer"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "milestone": {
+          "title": "Milestone",
+          "type": "string"
+        },
+        "milestone_order": {
+          "minimum": 1,
+          "title": "Milestone Order",
+          "type": "integer"
+        },
+        "scaffold_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Catalogue template id; required when kind == 'scaffold'",
+          "title": "Scaffold Template"
+        },
+        "assignee_ref": {
+          "anyOf": [
+            {
+              "pattern": "^AGT-\\d{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delivery-team agent who owns this task",
+          "title": "Assignee Ref"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "kind",
+        "estimate_points",
+        "priority",
+        "milestone",
+        "milestone_order"
+      ],
+      "title": "EngineeringTask",
+      "type": "object"
+    },
+    "StoryWithoutTask": {
+      "additionalProperties": false,
+      "properties": {
+        "story_ref": {
+          "pattern": "^US-\\d{3}$",
+          "title": "Story Ref",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "story_ref",
+        "reason"
+      ],
+      "title": "StoryWithoutTask",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Planner: tasks, dependencies, sequence, estimates, milestones.",
+  "properties": {
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/EngineeringTask"
+      },
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    },
+    "stories_without_tasks": {
+      "items": {
+        "$ref": "#/$defs/StoryWithoutTask"
+      },
+      "title": "Stories Without Tasks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tasks"
+  ],
+  "title": "DeliveryPlan",
+  "type": "object"
+}

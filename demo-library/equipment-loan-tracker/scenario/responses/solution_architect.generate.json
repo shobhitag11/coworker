@@ -1,0 +1,498 @@
+{
+ "architecture": {
+  "key": "ARCH-001",
+  "title": "Equipment Loan Tracker",
+  "overview": "One FastAPI service exposes a JSON API under /api and serves the built React app. Business rules live in the API layer; SQLAlchemy persists equipment, people and loans.",
+  "context": "Used by engineering staff and their managers. No external systems are integrated.",
+  "technology_choices": [
+   {
+    "area": "language",
+    "catalogue_id": "python-3.11",
+    "rationale": "Runtime of the approved sandbox."
+   },
+   {
+    "area": "backend-framework",
+    "catalogue_id": "fastapi",
+    "rationale": "JSON API and static hosting of the UI in one service.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "language-frontend",
+    "catalogue_id": "typescript",
+    "rationale": "Typed frontend code.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend",
+    "catalogue_id": "react",
+    "rationale": "Single-page UI served by the backend.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend-build",
+    "catalogue_id": "vite",
+    "rationale": "Frontend build in the sandbox.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "data-access",
+    "catalogue_id": "sqlalchemy-2",
+    "rationale": "ORM; portable between SQLite and PostgreSQL.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-development",
+    "catalogue_id": "sqlite",
+    "rationale": "Isolated database per test and per preview.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-production",
+    "catalogue_id": "postgresql",
+    "rationale": "Target database for shared environments.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "validation",
+    "catalogue_id": "pydantic-2",
+    "rationale": "Request and response validation."
+   },
+   {
+    "area": "testing",
+    "catalogue_id": "pytest",
+    "rationale": "Acceptance tests through the FastAPI TestClient."
+   },
+   {
+    "area": "static-analysis",
+    "catalogue_id": "ruff",
+    "rationale": "Lint gate."
+   },
+   {
+    "area": "security-analysis",
+    "catalogue_id": "bandit",
+    "rationale": "SAST gate."
+   },
+   {
+    "area": "packaging",
+    "catalogue_id": "local-launcher",
+    "rationale": "One-click launcher scripts."
+   },
+   {
+    "area": "identity",
+    "catalogue_id": "header-demo-identity",
+    "rationale": "Federation is out of scope for this application.",
+    "adr_ref": "ADR-003"
+   }
+  ],
+  "security_design": "The server resolves the caller from X-User-Id on every request and checks the manager role for decisions, returns, the dashboard and the all-loans view. Identity is a development-only mechanism to be replaced by the approved identity provider before shared use.",
+  "deployment_view": "One local process started by the one-click launcher; the SQLite file lives beside the app. Shared environments set DATABASE_URL to PostgreSQL.",
+  "diagram_mermaid": "flowchart LR\n  U[Staff and managers] --> UI[React UI]\n  UI --> API[FastAPI /api]\n  API --> RULES[Loan rules]\n  API --> DASH[Dashboard]\n  RULES --> DB[(SQLite)]\n  DASH --> DB",
+  "requirement_refs": [
+   "REQ-001",
+   "REQ-002",
+   "REQ-003",
+   "REQ-004",
+   "REQ-005",
+   "REQ-006",
+   "REQ-007",
+   "NFR-001",
+   "NFR-002"
+  ]
+ },
+ "components": [
+  {
+   "key": "COMP-001",
+   "name": "Equipment catalogue",
+   "responsibility": "Lists, searches and filters equipment and derives availability from loans.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "GET /api/equipment"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ]
+  },
+  {
+   "key": "COMP-002",
+   "name": "Loan service",
+   "responsibility": "Validates and records requests, enforces no double booking, records decisions and returns.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "POST /api/loans",
+    "POST /api/loans/{id}/decision",
+    "POST /api/loans/{id}/return"
+   ],
+   "requirement_refs": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-007"
+   ]
+  },
+  {
+   "key": "COMP-003",
+   "name": "Overdue dashboard",
+   "responsibility": "Computes overdue, due-soon and on-loan figures.",
+   "technology": "FastAPI",
+   "interfaces": [
+    "GET /api/dashboard"
+   ],
+   "requirement_refs": [
+    "REQ-006"
+   ]
+  },
+  {
+   "key": "COMP-004",
+   "name": "Access control",
+   "responsibility": "Resolves the caller and checks the manager role on every protected call.",
+   "technology": "FastAPI dependencies",
+   "interfaces": [
+    "X-User-Id"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "COMP-005",
+   "name": "Persistence and demo data",
+   "responsibility": "ORM models, schema creation and synthetic seed data.",
+   "technology": "SQLAlchemy 2",
+   "interfaces": [
+    "models",
+    "seed"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "COMP-006",
+   "name": "Web UI",
+   "responsibility": "React screens for equipment, my loans, approvals and the overdue dashboard.",
+   "technology": "React + TypeScript",
+   "interfaces": [
+    "/"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-003",
+    "REQ-005",
+    "REQ-006"
+   ]
+  }
+ ],
+ "data_model": {
+  "key": "DM-001",
+  "entities": [
+   {
+    "name": "User",
+    "description": "A person with a role.",
+    "fields": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "email",
+      "type": "string",
+      "required": true,
+      "description": "Unique"
+     },
+     {
+      "name": "role",
+      "type": "enum(staff,manager)",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": []
+   },
+   {
+    "name": "Equipment",
+    "description": "A loanable item.",
+    "fields": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "asset_tag",
+      "type": "string",
+      "required": true,
+      "description": "Unique"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "required": false,
+      "description": ""
+     },
+     {
+      "name": "retired",
+      "type": "boolean",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": []
+   },
+   {
+    "name": "Loan",
+    "description": "A request to borrow equipment and its outcome.",
+    "fields": [
+     {
+      "name": "start_date",
+      "type": "date",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "end_date",
+      "type": "date",
+      "required": true,
+      "description": "Return date"
+     },
+     {
+      "name": "purpose",
+      "type": "text",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "status",
+      "type": "enum(pending,approved,rejected,returned)",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "decision_note",
+      "type": "text",
+      "required": false,
+      "description": "Reason for a rejection"
+     },
+     {
+      "name": "returned_on",
+      "type": "date",
+      "required": false,
+      "description": ""
+     }
+    ],
+    "relationships": [
+     "belongs to Equipment",
+     "belongs to User (borrower)",
+     "decided by User"
+    ]
+   }
+  ],
+  "requirement_refs": [
+   "REQ-001",
+   "REQ-003",
+   "NFR-002"
+  ]
+ },
+ "api_specification": {
+  "key": "API-001",
+  "base_path": "/",
+  "endpoints": [
+   {
+    "method": "GET",
+    "path": "/api/equipment",
+    "summary": "List and search equipment",
+    "request_body": null,
+    "response": "Equipment[] with availability",
+    "roles": [
+     "staff",
+     "manager"
+    ],
+    "story_refs": [
+     "US-001"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans",
+    "summary": "Request a loan",
+    "request_body": "LoanRequest",
+    "response": "Loan",
+    "roles": [
+     "staff",
+     "manager"
+    ],
+    "story_refs": [
+     "US-002"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/loans",
+    "summary": "List my loans, or all loans for managers",
+    "request_body": null,
+    "response": "Loan[]",
+    "roles": [
+     "staff",
+     "manager"
+    ],
+    "story_refs": [
+     "US-002",
+     "US-003"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans/{id}/decision",
+    "summary": "Approve or reject a request",
+    "request_body": "Decision",
+    "response": "Loan",
+    "roles": [
+     "manager"
+    ],
+    "story_refs": [
+     "US-003"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans/{id}/return",
+    "summary": "Mark a loan returned",
+    "request_body": null,
+    "response": "Loan",
+    "roles": [
+     "manager"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/dashboard",
+    "summary": "Overdue, due soon and counts",
+    "request_body": null,
+    "response": "Dashboard",
+    "roles": [
+     "manager"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   }
+  ]
+ },
+ "workflow": {
+  "key": "WF-001",
+  "name": "Loan lifecycle",
+  "states": [
+   "pending",
+   "approved",
+   "rejected",
+   "returned"
+  ],
+  "initial_state": "pending",
+  "transitions": [
+   {
+    "from_state": "pending",
+    "to_state": "approved",
+    "trigger": "manager approves",
+    "roles": [
+     "manager"
+    ]
+   },
+   {
+    "from_state": "pending",
+    "to_state": "rejected",
+    "trigger": "manager rejects with a reason",
+    "roles": [
+     "manager"
+    ]
+   },
+   {
+    "from_state": "approved",
+    "to_state": "returned",
+    "trigger": "equipment returned",
+    "roles": [
+     "manager"
+    ]
+   }
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "decisions": [
+  {
+   "key": "ADR-001",
+   "title": "One FastAPI service hosting a React single-page UI",
+   "status": "proposed",
+   "context": "The application needs a JSON API and an interactive UI, run as one local process.",
+   "decision": "FastAPI serves the API under /api and the built React app at /.",
+   "consequences": "One process to run, test and preview; the UI is a static build.",
+   "alternatives": [
+    "Separate API and UI services",
+    "Server-rendered pages"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-003"
+   ]
+  },
+  {
+   "key": "ADR-002",
+   "title": "SQLAlchemy 2 over SQLite for the demo database",
+   "status": "proposed",
+   "context": "Data must persist between restarts without extra infrastructure.",
+   "decision": "Use SQLAlchemy models; SQLite for development, PostgreSQL via DATABASE_URL elsewhere.",
+   "consequences": "Zero-setup local runs; the schema is portable.",
+   "alternatives": [
+    "Raw SQL",
+    "In-memory"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "ADR-003",
+   "title": "Development-only identity through a request header",
+   "status": "proposed",
+   "context": "The application distinguishes roles, but enterprise identity is out of scope.",
+   "decision": "The signed-in person is sent as X-User-Id; the server looks up the role on every request.",
+   "consequences": "Easy to demonstrate roles; must be replaced by the approved identity provider before any shared deployment.",
+   "alternatives": [
+    "SSO integration"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "ADR-004",
+   "title": "Business rules enforced on the server",
+   "status": "proposed",
+   "context": "Rules such as date limits, no double booking and manager-only decisions must hold regardless of the client used.",
+   "decision": "Every rule is checked in the API layer and covered by acceptance tests; the UI only reflects the server's answers.",
+   "consequences": "The rules cannot be bypassed from the browser.",
+   "alternatives": [
+    "Client-side checks"
+   ],
+   "requirement_refs": [
+    "REQ-004",
+    "REQ-005"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ChangedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "change_type": {
+          "enum": [
+            "added",
+            "modified",
+            "deleted"
+          ],
+          "title": "Change Type",
+          "type": "string"
+        },
+        "additions": {
+          "default": 0,
+          "title": "Additions",
+          "type": "integer"
+        },
+        "deletions": {
+          "default": 0,
+          "title": "Deletions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "change_type"
+      ],
+      "title": "ChangedFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^SC-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "task_ref": {
+      "anyOf": [
+        {
+          "pattern": "^TASK-\\d{3}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Task Ref"
+    },
+    "defect_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Defect Refs",
+      "type": "array"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "branch": {
+      "title": "Branch",
+      "type": "string"
+    },
+    "commit_sha": {
+      "title": "Commit Sha",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/ChangedFile"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "diff_storage_key": {
+      "title": "Diff Storage Key",
+      "type": "string"
+    },
+    "scan_findings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scan Findings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "summary",
+    "branch",
+    "commit_sha",
+    "files",
+    "diff_storage_key"
+  ],
+  "title": "SourceChange",
+  "type": "object"
+}

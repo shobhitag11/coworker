@@ -1,0 +1,183 @@
+{
+ "test_plan": {
+  "key": "TP-001",
+  "scope": "Every user story of the application",
+  "strategy": "Acceptance tests drive the real API through the FastAPI TestClient against an isolated SQLite database, one scenario per acceptance criterion group.",
+  "test_levels": [
+   "api"
+  ],
+  "entry_criteria": [
+   "Build gate passed in the sandbox."
+  ],
+  "exit_criteria": [
+   "All test cases pass.",
+   "Every acceptance criterion is covered."
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "test_cases": [
+  {
+   "key": "TC-001",
+   "title": "Staff can browse and search equipment",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1",
+    "AC-001-2"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_staff_can_browse_and_search_equipment"
+  },
+  {
+   "key": "TC-002",
+   "title": "Availability status is visible",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-3"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_availability_status_is_visible"
+  },
+  {
+   "key": "TC-003",
+   "title": "Staff requests a loan that starts pending",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-1",
+    "AC-002-3"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_staff_requests_a_loan_that_starts_pending"
+  },
+  {
+   "key": "TC-004",
+   "title": "Loan dates are validated",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-2"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_loan_dates_are_validated"
+  },
+  {
+   "key": "TC-005",
+   "title": "Cannot request item already on approved loan",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-3"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_cannot_request_item_already_on_approved_loan"
+  },
+  {
+   "key": "TC-006",
+   "title": "Manager approves and double booking is prevented",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-3",
+    "AC-003-4"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_manager_approves_and_double_booking_is_prevented"
+  },
+  {
+   "key": "TC-007",
+   "title": "Manager rejects with reason only",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-2",
+    "AC-003-4"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_manager_rejects_with_reason_only"
+  },
+  {
+   "key": "TC-008",
+   "title": "Staff cannot decide or see everything",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-1"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_staff_cannot_decide_or_see_everything"
+  },
+  {
+   "key": "TC-009",
+   "title": "Overdue dashboard lists late loans oldest first",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_overdue_dashboard_lists_late_loans_oldest_first"
+  },
+  {
+   "key": "TC-010",
+   "title": "Returning removes from overdue",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-3"
+   ],
+   "test_file": "tests/acceptance/test_loan_stories.py",
+   "test_function": "test_returning_removes_from_overdue"
+  }
+ ],
+ "files": [
+  {
+   "path": "backend/tests/acceptance/__init__.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/__init__.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/conftest.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/conftest.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/test_loan_stories.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/test_loan_stories.py"
+   }
+  }
+ ]
+}

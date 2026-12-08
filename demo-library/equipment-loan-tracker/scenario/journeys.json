@@ -1,0 +1,131 @@
+[
+ {
+  "name": "Staff browse and search the equipment catalogue",
+  "steps": [
+   {
+    "method": "GET",
+    "path": "/api/equipment",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 200,
+    "contains": "EQ-1001"
+   },
+   {
+    "method": "GET",
+    "path": "/api/equipment?q=oscilloscope",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 200,
+    "contains": "Oscilloscope"
+   }
+  ]
+ },
+ {
+  "name": "Staff request a loan; invalid dates are refused",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/loans",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 422,
+    "json": {
+     "equipment_id": 12,
+     "start_date": "2001-01-01",
+     "end_date": "2001-01-03",
+     "purpose": "Past"
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 201,
+    "contains": "pending",
+    "json": {
+     "equipment_id": 12,
+     "start_date": "{date+2}",
+     "end_date": "{date+4}",
+     "purpose": "Torque audit"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Only a manager decides, a rejection needs a reason, a decision is final",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/api/loans/4/decision",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 403,
+    "json": {
+     "approve": true
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans/5/decision",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 422,
+    "json": {
+     "approve": false
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans/4/decision",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 200,
+    "contains": "approved",
+    "json": {
+     "approve": true
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/api/loans/4/decision",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 409,
+    "json": {
+     "approve": true
+    }
+   }
+  ]
+ },
+ {
+  "name": "Managers see the overdue dashboard; staff cannot",
+  "steps": [
+   {
+    "method": "GET",
+    "path": "/api/dashboard",
+    "headers": {
+     "X-User-Id": "4"
+    },
+    "expect": 200,
+    "contains": "days_overdue"
+   },
+   {
+    "method": "GET",
+    "path": "/api/dashboard",
+    "headers": {
+     "X-User-Id": "3"
+    },
+    "expect": 403
+   }
+  ]
+ }
+]

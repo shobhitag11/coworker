@@ -1,0 +1,14 @@
+# Approved dependency catalogue for generated Python applications.
+# Generated applications may only depend on packages listed in requirements.lock
+# (enforced by the dependency gate). Change this file through review, then run
+# `make sandbox-lock` and `make sandbox-image`.
+fastapi==0.115.6
+uvicorn==0.32.1
+sqlalchemy==2.0.36
+pydantic==2.10.3
+jinja2==3.1.4
+python-multipart==0.0.19
+httpx==0.28.1
+pytest==8.3.4
+ruff==0.8.4
+bandit==1.8.0

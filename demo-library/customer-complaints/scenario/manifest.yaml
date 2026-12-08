@@ -1,0 +1,4 @@
+name: customer-complaints
+version: "1.0.0"
+description: >
+  Recorded build of the Customer Complaint Management, replayed by the demo accelerator.

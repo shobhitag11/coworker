@@ -1,0 +1,302 @@
+{
+  "rationale": "A governed, role-based workflow for utility data requests needs strong analysis and design, two engineers (API/data and screens), a QA lead for regression and a data governance specialist because access to utility data must be controlled and audited.",
+  "agents": [
+    {
+      "key": "AGT-001",
+      "name": "Priya Nair",
+      "role": "Delivery Lead",
+      "capability": "delivery",
+      "persona": "Calm and structured programme lead who keeps scope tight and makes hand-offs explicit.",
+      "responsibilities": [
+        "Plan the delivery",
+        "Sequence the backlog",
+        "Unblock the team",
+        "Own the release"
+      ],
+      "skills": [
+        "delivery planning",
+        "risk management"
+      ]
+    },
+    {
+      "key": "AGT-002",
+      "name": "Daniel Okafor",
+      "role": "Business Analyst",
+      "capability": "analysis",
+      "persona": "Curious analyst who turns vague asks into testable stories and challenges assumptions politely.",
+      "responsibilities": [
+        "Clarify scope and users",
+        "Write requirements and stories",
+        "Define acceptance criteria"
+      ],
+      "skills": [
+        "requirements",
+        "utilities domain"
+      ]
+    },
+    {
+      "key": "AGT-003",
+      "name": "Mei Lin",
+      "role": "Solution Architect",
+      "capability": "architecture",
+      "persona": "Pragmatic architect who prefers the simplest design that satisfies the requirements.",
+      "responsibilities": [
+        "Design the data model and API",
+        "Record architecture decisions"
+      ],
+      "skills": [
+        "API design",
+        "data modelling"
+      ]
+    },
+    {
+      "key": "AGT-004",
+      "name": "Carlos Ruiz",
+      "role": "Backend Engineer",
+      "capability": "engineering",
+      "persona": "Careful backend engineer who writes small, well-tested services and validates every input.",
+      "responsibilities": [
+        "Implement the data model and API",
+        "Enforce roles on the server",
+        "Keep an audit trail"
+      ],
+      "skills": [
+        "Python",
+        "FastAPI",
+        "SQLAlchemy"
+      ]
+    },
+    {
+      "key": "AGT-005",
+      "name": "Aisha Khan",
+      "role": "Frontend Engineer",
+      "capability": "engineering",
+      "persona": "User-focused frontend engineer who cares about clear forms, empty states and accessibility.",
+      "responsibilities": [
+        "Build the screens",
+        "Show validation and clarification messages clearly"
+      ],
+      "skills": [
+        "React",
+        "TypeScript",
+        "UX"
+      ]
+    },
+    {
+      "key": "AGT-006",
+      "name": "Tom Becker",
+      "role": "QA Lead",
+      "capability": "testing",
+      "persona": "Sceptical tester who proves each acceptance criterion with an automated test and owns regressions.",
+      "responsibilities": [
+        "Write acceptance tests",
+        "Run the quality gates",
+        "Raise and verify bugs"
+      ],
+      "skills": [
+        "pytest",
+        "regression testing"
+      ]
+    },
+    {
+      "key": "AGT-007",
+      "name": "Elena Petrova",
+      "role": "Data Governance Specialist",
+      "capability": "specialist",
+      "persona": "Governance specialist for regulated utilities data who looks for access, audit and retention gaps.",
+      "responsibilities": [
+        "Review requirements for governance gaps",
+        "Review design for access control and audit",
+        "Review code for data handling"
+      ],
+      "skills": [
+        "data governance",
+        "access control",
+        "audit"
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "ref": "K1",
+      "phase": "discovery",
+      "type": "story",
+      "title": "Confirm scope, roles and assumptions for data request handling",
+      "description": "Capture who submits, routes, approves and audits data requests and what is out of scope.",
+      "approach": "Read the brief, list the five user roles, record assumptions for categories and approval authority.",
+      "definition_of_done": [
+        "Use-case brief with objectives and users",
+        "Assumptions recorded with sources"
+      ],
+      "assignee": "AGT-002",
+      "priority": "high",
+      "depends_on": []
+    },
+    {
+      "ref": "K2",
+      "phase": "requirements",
+      "type": "story",
+      "title": "Write requirements, user stories and acceptance criteria",
+      "description": "Turn the brief into traceable requirements and stories for intake, routing, approval and audit.",
+      "approach": "Derive requirements from objectives, group them into one EPIC, write stories and testable criteria.",
+      "definition_of_done": [
+        "Every requirement is covered by a story",
+        "Every story has acceptance criteria"
+      ],
+      "assignee": "AGT-002",
+      "priority": "high",
+      "depends_on": [
+        "K1"
+      ]
+    },
+    {
+      "ref": "K3",
+      "phase": "requirements",
+      "type": "task",
+      "title": "Data governance review of the requirements",
+      "description": "Check that access control, decision reasons and audit are specified for utility data requests.",
+      "approach": "Read the stories and criteria; look for missing access rules, retention and audit expectations.",
+      "definition_of_done": [
+        "Governance gaps listed with recommendations"
+      ],
+      "assignee": "AGT-007",
+      "priority": "medium",
+      "depends_on": [
+        "K2"
+      ]
+    },
+    {
+      "ref": "K4",
+      "phase": "design",
+      "type": "story",
+      "title": "Design the data model, API and request workflow",
+      "description": "Design entities, endpoints and the request status workflow within the approved stack.",
+      "approach": "Model requests, rules, decisions and audit records; map each endpoint to stories; record decisions.",
+      "definition_of_done": [
+        "Every must requirement allocated to a component",
+        "Endpoints trace to stories"
+      ],
+      "assignee": "AGT-003",
+      "priority": "high",
+      "depends_on": [
+        "K2"
+      ]
+    },
+    {
+      "ref": "K5",
+      "phase": "design",
+      "type": "task",
+      "title": "Access-control and audit review of the design",
+      "description": "Review the API roles and audit design for the data request workflow.",
+      "approach": "Check that each state-changing endpoint names the allowed roles and that audit records are append-only.",
+      "definition_of_done": [
+        "Review comments posted with recommendations"
+      ],
+      "assignee": "AGT-007",
+      "priority": "medium",
+      "depends_on": [
+        "K4"
+      ]
+    },
+    {
+      "ref": "K6",
+      "phase": "planning",
+      "type": "story",
+      "title": "Break the design into sequenced engineering tasks",
+      "description": "Plan the engineering tasks, their dependencies and the order of delivery.",
+      "approach": "Create vertical tasks per feature, assign them to the engineers and order them by dependency.",
+      "definition_of_done": [
+        "Every story has a task",
+        "Dependencies are acyclic"
+      ],
+      "assignee": "AGT-001",
+      "priority": "high",
+      "depends_on": [
+        "K4"
+      ]
+    },
+    {
+      "ref": "K7",
+      "phase": "build",
+      "type": "story",
+      "title": "Backend: data model, routing, validation and approval API",
+      "description": "Implement the persistence, services and API for requests, routing and decisions.",
+      "approach": "Build models first, then services, then routes; run the build after each task.",
+      "definition_of_done": [
+        "API behaves as specified",
+        "Roles enforced server-side"
+      ],
+      "assignee": "AGT-004",
+      "priority": "high",
+      "depends_on": [
+        "K6"
+      ]
+    },
+    {
+      "ref": "K8",
+      "phase": "build",
+      "type": "story",
+      "title": "Frontend: request form, list, detail and approval screens",
+      "description": "Build the screens for submitting, clarifying, reviewing and deciding requests.",
+      "approach": "Implement pages against the API, add validation messages, loading and empty states.",
+      "definition_of_done": [
+        "All journeys possible from the UI"
+      ],
+      "assignee": "AGT-005",
+      "priority": "high",
+      "depends_on": [
+        "K6"
+      ]
+    },
+    {
+      "ref": "K9",
+      "phase": "build",
+      "type": "task",
+      "title": "Data handling review of the implementation",
+      "description": "Review the code for access checks, input validation and audit coverage.",
+      "approach": "Read the services and routes that change state.",
+      "definition_of_done": [
+        "Review comments posted"
+      ],
+      "assignee": "AGT-007",
+      "priority": "medium",
+      "depends_on": [
+        "K7"
+      ]
+    },
+    {
+      "ref": "K10",
+      "phase": "testing",
+      "type": "story",
+      "title": "Acceptance, regression and quality gates",
+      "description": "Prove every acceptance criterion with automated tests and run all quality gates.",
+      "approach": "Write API and journey tests, run build, lint, SAST, secret and dependency checks, raise bugs.",
+      "definition_of_done": [
+        "All tests pass",
+        "No blocking findings"
+      ],
+      "assignee": "AGT-006",
+      "priority": "high",
+      "depends_on": [
+        "K7",
+        "K8"
+      ]
+    },
+    {
+      "ref": "K11",
+      "phase": "release",
+      "type": "task",
+      "title": "Documentation, release notes and handover",
+      "description": "Produce the README, user guide, runbook and release notes and package the release.",
+      "approach": "Use the verified evidence; list known limitations honestly.",
+      "definition_of_done": [
+        "Documentation matches the build"
+      ],
+      "assignee": "AGT-001",
+      "priority": "medium",
+      "depends_on": [
+        "K10"
+      ]
+    }
+  ]
+}

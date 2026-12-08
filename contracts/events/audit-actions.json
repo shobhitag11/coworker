@@ -1,0 +1,31 @@
+{
+  "actions": [
+    "project.created",
+    "project.updated",
+    "project.state_changed",
+    "project.paused",
+    "project.resumed",
+    "project.cancelled",
+    "change.requested",
+    "project.member_added",
+    "project.member_removed",
+    "document.uploaded",
+    "document.rejected",
+    "question.answered",
+    "artefact.version_created",
+    "artefact.status_changed",
+    "approval.requested",
+    "approval.decided",
+    "approval.superseded",
+    "job.enqueued",
+    "job.started",
+    "job.succeeded",
+    "job.retry_scheduled",
+    "job.failed",
+    "agent.executed",
+    "tool.invoked",
+    "quality_gate.evaluated",
+    "auth.login",
+    "auth.access_denied"
+  ]
+}

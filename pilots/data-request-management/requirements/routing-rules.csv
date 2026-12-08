@@ -1,0 +1,4 @@
+category,owner,queue
+consumption,metering.data.owner@example.test,Metering Data
+network-assets,asset.data.owner@example.test,Network Assets
+outages,operations.data.owner@example.test,Network Operations

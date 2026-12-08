@@ -1,0 +1,857 @@
+{
+  "architecture": {
+    "key": "ARCH-001",
+    "title": "Data Request Management application",
+    "overview": "A single FastAPI service that provides a JSON API and server-rendered pages for submitting, clarifying, routing and deciding data requests. Business rules live in a service layer; persistence uses SQLAlchemy.",
+    "context": "Used by requesters, data owners, approvers, administrators, auditors and managers inside the organisation. No external systems are integrated in the pilot; reference data is synthetic.",
+    "technology_choices": [
+      {
+        "area": "language",
+        "catalogue_id": "python-3.11",
+        "rationale": "Runtime of the approved sandbox."
+      },
+      {
+        "area": "backend-framework",
+        "catalogue_id": "fastapi",
+        "rationale": "API and pages in one service.",
+        "adr_ref": "ADR-001"
+      },
+      {
+        "area": "language-frontend",
+        "catalogue_id": "typescript",
+        "rationale": "Typed frontend code.",
+        "adr_ref": "ADR-001"
+      },
+      {
+        "area": "frontend",
+        "catalogue_id": "react",
+        "rationale": "Single-page UI served by the backend.",
+        "adr_ref": "ADR-001"
+      },
+      {
+        "area": "frontend-build",
+        "catalogue_id": "vite",
+        "rationale": "Frontend build in the sandbox.",
+        "adr_ref": "ADR-001"
+      },
+      {
+        "area": "data-access",
+        "catalogue_id": "sqlalchemy-2",
+        "rationale": "ORM; portable between SQLite and PostgreSQL.",
+        "adr_ref": "ADR-002"
+      },
+      {
+        "area": "database-development",
+        "catalogue_id": "sqlite",
+        "rationale": "Isolated database per test and in the sandbox.",
+        "adr_ref": "ADR-002"
+      },
+      {
+        "area": "database-production",
+        "catalogue_id": "postgresql",
+        "rationale": "Target database for shared environments.",
+        "adr_ref": "ADR-002"
+      },
+      {
+        "area": "validation",
+        "catalogue_id": "pydantic-2",
+        "rationale": "Request/response validation."
+      },
+      {
+        "area": "testing",
+        "catalogue_id": "pytest",
+        "rationale": "API and UI tests with TestClient."
+      },
+      {
+        "area": "static-analysis",
+        "catalogue_id": "ruff",
+        "rationale": "Lint gate."
+      },
+      {
+        "area": "security-analysis",
+        "catalogue_id": "bandit",
+        "rationale": "SAST gate."
+      },
+      {
+        "area": "packaging",
+        "catalogue_id": "local-launcher",
+        "rationale": "One-click launcher scripts for the controlled demo."
+      },
+      {
+        "area": "identity",
+        "catalogue_id": "header-demo-identity",
+        "rationale": "Federation is out of scope for the pilot.",
+        "adr_ref": "ADR-003"
+      }
+    ],
+    "security_design": "Every state-changing operation checks the caller's role on the server (NFR-002). Only the approver role may decide. Identity in the pilot is a development-only mechanism (X-User / X-Role headers for the API, a SameSite=Strict cookie for pages) and must be replaced by the approved identity provider before any shared deployment. Templates autoescape output. No secrets are required; configuration comes from environment variables. Only synthetic data is stored (NFR-001).",
+    "deployment_view": "One local process started by the one-click launcher, listening on port 8080 with a volume for the SQLite file in the demo. Shared environments would use PostgreSQL via DATABASE_URL.",
+    "diagram_mermaid": "flowchart LR\n  U[Users] --> UI[Server-rendered pages]\n  U --> API[JSON API]\n  UI --> SVC[Service layer]\n  API --> SVC\n  SVC --> VAL[Validation and clarification]\n  SVC --> RT[Routing]\n  SVC --> APR[Approvals]\n  SVC --> AUD[Audit]\n  VAL --> DB[(Database)]\n  RT --> DB\n  APR --> DB\n  AUD --> DB",
+    "requirement_refs": [
+      "REQ-001",
+      "REQ-002",
+      "REQ-003",
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-007",
+      "REQ-008",
+      "REQ-009",
+      "REQ-010",
+      "REQ-011",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003"
+    ]
+  },
+  "components": [
+    {
+      "key": "COMP-001",
+      "name": "Web pages",
+      "responsibility": "Submission form, request list and detail, clarification and decision forms.",
+      "technology": "FastAPI + Jinja2",
+      "interfaces": [
+        "/requests",
+        "/requests/new",
+        "/requests/{reference}"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005"
+      ]
+    },
+    {
+      "key": "COMP-002",
+      "name": "Request API",
+      "responsibility": "JSON endpoints for requests and decisions.",
+      "technology": "FastAPI",
+      "interfaces": [
+        "/api/requests"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005",
+        "NFR-002"
+      ]
+    },
+    {
+      "key": "COMP-003",
+      "name": "Validation and clarification service",
+      "responsibility": "Required-field checks with explanations; keeps requests in clarification.",
+      "technology": "Python",
+      "interfaces": [
+        "services.requests"
+      ],
+      "requirement_refs": [
+        "REQ-003"
+      ]
+    },
+    {
+      "key": "COMP-004",
+      "name": "Routing service",
+      "responsibility": "Applies active category rules; unmatched requests go to the administrator queue.",
+      "technology": "Python",
+      "interfaces": [
+        "services.routing"
+      ],
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-008"
+      ]
+    },
+    {
+      "key": "COMP-005",
+      "name": "Approval service",
+      "responsibility": "Role-checked decisions with mandatory reason and timestamp.",
+      "technology": "Python",
+      "interfaces": [
+        "services.approvals"
+      ],
+      "requirement_refs": [
+        "REQ-005",
+        "NFR-002"
+      ]
+    },
+    {
+      "key": "COMP-006",
+      "name": "Audit service",
+      "responsibility": "Appends actor, action, timestamp and status transition for every change.",
+      "technology": "Python",
+      "interfaces": [
+        "services.audit"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "NFR-003"
+      ]
+    },
+    {
+      "key": "COMP-007",
+      "name": "Persistence",
+      "responsibility": "ORM models, schema creation and synthetic seed data.",
+      "technology": "SQLAlchemy 2",
+      "interfaces": [
+        "database",
+        "models",
+        "seed"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "NFR-001"
+      ]
+    },
+    {
+      "key": "COMP-008",
+      "name": "Fulfilment (milestone 2)",
+      "responsibility": "Attachment checks and package association; release after approval.",
+      "technology": "FastAPI",
+      "interfaces": [
+        "/api/requests/{ref}/package"
+      ],
+      "requirement_refs": [
+        "REQ-006"
+      ]
+    },
+    {
+      "key": "COMP-009",
+      "name": "Reporting (milestone 3)",
+      "responsibility": "Dashboard aggregates computed from request records.",
+      "technology": "FastAPI + Jinja2",
+      "interfaces": [
+        "/api/dashboard"
+      ],
+      "requirement_refs": [
+        "REQ-009"
+      ]
+    },
+    {
+      "key": "COMP-010",
+      "name": "Extraction adapter (milestone 3)",
+      "responsibility": "Proposes fields from free text. Requires an approved model endpoint, which is not in the technology catalogue yet.",
+      "technology": "To be selected (open decision)",
+      "interfaces": [
+        "/api/requests/extract"
+      ],
+      "requirement_refs": [
+        "REQ-010"
+      ]
+    },
+    {
+      "key": "COMP-011",
+      "name": "Notifications (milestone 2)",
+      "responsibility": "In-application notifications on routing and decisions.",
+      "technology": "FastAPI",
+      "interfaces": [
+        "/api/notifications"
+      ],
+      "requirement_refs": [
+        "REQ-011"
+      ]
+    }
+  ],
+  "data_model": {
+    "key": "DM-001",
+    "entities": [
+      {
+        "name": "DataRequest",
+        "description": "A request and its lifecycle status.",
+        "fields": [
+          {
+            "name": "reference",
+            "type": "string",
+            "required": true,
+            "description": "Unique ID DR-nnnnnn"
+          },
+          {
+            "name": "requester",
+            "type": "string",
+            "required": true,
+            "description": "Requester identity"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "business_purpose",
+            "type": "text",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "data_subject",
+            "type": "string",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "required": false,
+            "description": "Routing key"
+          },
+          {
+            "name": "geography",
+            "type": "string",
+            "required": false,
+            "description": "Optional"
+          },
+          {
+            "name": "date_range_start",
+            "type": "date",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "date_range_end",
+            "type": "date",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "granularity",
+            "type": "string",
+            "required": false,
+            "description": "Optional"
+          },
+          {
+            "name": "urgency",
+            "type": "enum(low,normal,high)",
+            "required": true,
+            "description": "Default normal"
+          },
+          {
+            "name": "requested_format",
+            "type": "enum(csv,xlsx,json)",
+            "required": false,
+            "description": "Required to route"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": true,
+            "description": "WF-001 state"
+          },
+          {
+            "name": "assigned_owner",
+            "type": "string",
+            "required": false,
+            "description": "From routing"
+          },
+          {
+            "name": "assigned_queue",
+            "type": "string",
+            "required": false,
+            "description": "From routing"
+          },
+          {
+            "name": "created_at",
+            "type": "datetime",
+            "required": true,
+            "description": "UTC"
+          },
+          {
+            "name": "updated_at",
+            "type": "datetime",
+            "required": true,
+            "description": "UTC"
+          }
+        ],
+        "relationships": [
+          "has many Decision",
+          "has many AuditRecord"
+        ]
+      },
+      {
+        "name": "RoutingRule",
+        "description": "Category to owner/queue mapping.",
+        "fields": [
+          {
+            "name": "category",
+            "type": "string",
+            "required": true,
+            "description": "Unique"
+          },
+          {
+            "name": "owner",
+            "type": "string",
+            "required": true,
+            "description": "Data owner identity"
+          },
+          {
+            "name": "queue",
+            "type": "string",
+            "required": true,
+            "description": "Queue name"
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "required": true,
+            "description": "Only active rules route"
+          }
+        ],
+        "relationships": []
+      },
+      {
+        "name": "Decision",
+        "description": "An approver's decision.",
+        "fields": [
+          {
+            "name": "decision",
+            "type": "enum(approve,reject)",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "reason",
+            "type": "text",
+            "required": true,
+            "description": "Mandatory"
+          },
+          {
+            "name": "decided_by",
+            "type": "string",
+            "required": true,
+            "description": "Approver identity"
+          },
+          {
+            "name": "decided_at",
+            "type": "datetime",
+            "required": true,
+            "description": "UTC timestamp"
+          }
+        ],
+        "relationships": [
+          "belongs to DataRequest"
+        ]
+      },
+      {
+        "name": "AuditRecord",
+        "description": "Append-only history entry.",
+        "fields": [
+          {
+            "name": "actor",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "from_status",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "to_status",
+            "type": "string",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "details",
+            "type": "text",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "created_at",
+            "type": "datetime",
+            "required": true,
+            "description": "UTC"
+          }
+        ],
+        "relationships": [
+          "belongs to DataRequest"
+        ]
+      },
+      {
+        "name": "FulfilmentPackage",
+        "description": "Milestone 2: attached response file.",
+        "fields": [
+          {
+            "name": "filename",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "content_type",
+            "type": "string",
+            "required": true,
+            "description": "csv, xlsx or json"
+          },
+          {
+            "name": "size_bytes",
+            "type": "integer",
+            "required": true,
+            "description": "At most 10 MB"
+          }
+        ],
+        "relationships": [
+          "belongs to DataRequest"
+        ]
+      }
+    ],
+    "requirement_refs": [
+      "REQ-001",
+      "REQ-002",
+      "REQ-004",
+      "REQ-005",
+      "REQ-006",
+      "REQ-007"
+    ]
+  },
+  "api_specification": {
+    "key": "API-001",
+    "base_path": "/",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/requests",
+        "summary": "Submit a request",
+        "request_body": "RequestFields",
+        "response": "RequestOut with missing_fields",
+        "roles": [
+          "requester"
+        ],
+        "story_refs": [
+          "US-001",
+          "US-002"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests",
+        "summary": "List visible requests",
+        "response": "RequestOut[]",
+        "roles": [
+          "requester",
+          "data_owner",
+          "approver",
+          "administrator",
+          "auditor"
+        ],
+        "story_refs": [
+          "US-001",
+          "US-003"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests/{reference}",
+        "summary": "View a request",
+        "response": "RequestOut",
+        "roles": [
+          "requester",
+          "data_owner",
+          "approver",
+          "administrator",
+          "auditor"
+        ],
+        "story_refs": [
+          "US-001"
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/requests/{reference}",
+        "summary": "Supply missing details",
+        "request_body": "RequestFields",
+        "response": "RequestOut",
+        "roles": [
+          "requester"
+        ],
+        "story_refs": [
+          "US-002"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/requests/{reference}/decision",
+        "summary": "Approve or reject",
+        "request_body": "DecisionIn",
+        "response": "RequestOut",
+        "roles": [
+          "approver"
+        ],
+        "story_refs": [
+          "US-004"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/requests/{reference}/package",
+        "summary": "Attach fulfilment package (milestone 2)",
+        "request_body": "multipart file",
+        "response": "RequestOut",
+        "roles": [
+          "data_owner"
+        ],
+        "story_refs": [
+          "US-005"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/requests/{reference}/history",
+        "summary": "Request history (milestone 2)",
+        "response": "AuditRecord[]",
+        "roles": [
+          "auditor",
+          "administrator"
+        ],
+        "story_refs": [
+          "US-006"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/routing-rules",
+        "summary": "List routing rules (milestone 2)",
+        "response": "RoutingRule[]",
+        "roles": [
+          "administrator"
+        ],
+        "story_refs": [
+          "US-007"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/routing-rules",
+        "summary": "Add routing rule (milestone 2)",
+        "request_body": "RoutingRule",
+        "response": "RoutingRule",
+        "roles": [
+          "administrator"
+        ],
+        "story_refs": [
+          "US-007"
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/routing-rules/{category}",
+        "summary": "Edit or (de)activate a rule (milestone 2)",
+        "request_body": "RoutingRule",
+        "response": "RoutingRule",
+        "roles": [
+          "administrator"
+        ],
+        "story_refs": [
+          "US-007"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/notifications",
+        "summary": "My notifications (milestone 2)",
+        "response": "Notification[]",
+        "roles": [
+          "requester",
+          "data_owner"
+        ],
+        "story_refs": [
+          "US-010"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/dashboard",
+        "summary": "Volume, ageing, status and turnaround (milestone 3)",
+        "response": "DashboardOut",
+        "roles": [
+          "manager",
+          "administrator"
+        ],
+        "story_refs": [
+          "US-008"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/requests/extract",
+        "summary": "Propose fields from text (milestone 3)",
+        "request_body": "free text",
+        "response": "RequestFields",
+        "roles": [
+          "requester"
+        ],
+        "story_refs": [
+          "US-009"
+        ]
+      }
+    ]
+  },
+  "workflow": {
+    "key": "WF-001",
+    "name": "Data request lifecycle",
+    "states": [
+      "NEW",
+      "CLARIFICATION_REQUIRED",
+      "AWAITING_APPROVAL",
+      "ADMIN_QUEUE",
+      "APPROVED",
+      "REJECTED",
+      "PACKAGE_ATTACHED",
+      "RELEASED"
+    ],
+    "initial_state": "NEW",
+    "transitions": [
+      {
+        "from_state": "NEW",
+        "to_state": "CLARIFICATION_REQUIRED",
+        "trigger": "required fields missing",
+        "roles": [
+          "requester"
+        ]
+      },
+      {
+        "from_state": "NEW",
+        "to_state": "AWAITING_APPROVAL",
+        "trigger": "complete and rule matched",
+        "roles": [
+          "requester"
+        ]
+      },
+      {
+        "from_state": "NEW",
+        "to_state": "ADMIN_QUEUE",
+        "trigger": "complete, no matching rule",
+        "roles": [
+          "requester"
+        ]
+      },
+      {
+        "from_state": "CLARIFICATION_REQUIRED",
+        "to_state": "AWAITING_APPROVAL",
+        "trigger": "details supplied, rule matched",
+        "roles": [
+          "requester"
+        ]
+      },
+      {
+        "from_state": "CLARIFICATION_REQUIRED",
+        "to_state": "ADMIN_QUEUE",
+        "trigger": "details supplied, no matching rule",
+        "roles": [
+          "requester"
+        ]
+      },
+      {
+        "from_state": "AWAITING_APPROVAL",
+        "to_state": "APPROVED",
+        "trigger": "approve with reason",
+        "roles": [
+          "approver"
+        ]
+      },
+      {
+        "from_state": "AWAITING_APPROVAL",
+        "to_state": "REJECTED",
+        "trigger": "reject with reason",
+        "roles": [
+          "approver"
+        ]
+      },
+      {
+        "from_state": "APPROVED",
+        "to_state": "PACKAGE_ATTACHED",
+        "trigger": "package attached (milestone 2)",
+        "roles": [
+          "data_owner"
+        ]
+      },
+      {
+        "from_state": "PACKAGE_ATTACHED",
+        "to_state": "RELEASED",
+        "trigger": "release approved (milestone 2)",
+        "roles": [
+          "approver"
+        ]
+      }
+    ],
+    "story_refs": [
+      "US-001",
+      "US-002",
+      "US-003",
+      "US-004",
+      "US-005"
+    ]
+  },
+  "decisions": [
+    {
+      "key": "ADR-001",
+      "title": "Single FastAPI service with server-rendered pages",
+      "status": "proposed",
+      "context": "The pilot needs API and UI; the sandbox has no JavaScript toolchain.",
+      "decision": "Build one FastAPI service exposing a JSON API and Jinja2 pages over a shared service layer.",
+      "consequences": "Simple build and test; a richer SPA can be added later against the same API.",
+      "alternatives": [
+        "Separate SPA frontend",
+        "Separate API and UI services"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002"
+      ]
+    },
+    {
+      "key": "ADR-002",
+      "title": "SQLite for development and test, PostgreSQL as target",
+      "status": "proposed",
+      "context": "Tests must run offline in an isolated sandbox.",
+      "decision": "Use SQLAlchemy with SQLite in development/test and PostgreSQL in shared environments via DATABASE_URL.",
+      "consequences": "No migrations tooling in the first increment; schema is created at start-up.",
+      "alternatives": [
+        "PostgreSQL everywhere"
+      ],
+      "requirement_refs": [
+        "REQ-002"
+      ]
+    },
+    {
+      "key": "ADR-003",
+      "title": "Development-only demo identity",
+      "status": "proposed",
+      "context": "Enterprise identity federation is out of scope for the pilot.",
+      "decision": "Identify API callers with X-User/X-Role headers and browser users with a SameSite=Strict cookie; enforce roles server-side.",
+      "consequences": "Not suitable for shared deployment; must be replaced by the approved identity provider.",
+      "alternatives": [
+        "Integrate an OIDC provider now"
+      ],
+      "requirement_refs": [
+        "NFR-002"
+      ]
+    },
+    {
+      "key": "ADR-004",
+      "title": "Routing rules as data",
+      "status": "proposed",
+      "context": "Administrators must maintain ownership without code changes (REQ-008).",
+      "decision": "Store routing rules in a table keyed by category with an active flag; seed synthetic rules.",
+      "consequences": "Rule administration UI can be added in milestone 2 without changing routing logic.",
+      "alternatives": [
+        "Configuration file"
+      ],
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-008"
+      ]
+    }
+  ]
+}

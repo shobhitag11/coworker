@@ -1,0 +1,87 @@
+{
+ "brief": {
+  "key": "BRIEF-001",
+  "title": "Equipment Loan Tracker",
+  "problem_statement": "Engineering teams share test equipment, laptops and tools. Loans are agreed over chat and spreadsheets, so nobody knows what is available, requests go unanswered and overdue items are discovered late.",
+  "business_objectives": [
+   {
+    "id": "OBJ-1",
+    "statement": "Let staff see what equipment exists and whether it is available."
+   },
+   {
+    "id": "OBJ-2",
+    "statement": "Make every loan a recorded request that a manager approves or rejects."
+   },
+   {
+    "id": "OBJ-3",
+    "statement": "Prevent the same item being promised to two people for the same dates."
+   },
+   {
+    "id": "OBJ-4",
+    "statement": "Make overdue equipment visible so it is chased and returned."
+   }
+  ],
+  "users": [
+   {
+    "role": "Staff",
+    "description": "Engineers who browse equipment and request loans."
+   },
+   {
+    "role": "Manager",
+    "description": "Approves or rejects requests and tracks overdue equipment."
+   }
+  ],
+  "in_scope": [
+   "Equipment catalogue with search and categories.",
+   "Loan requests with start and return dates.",
+   "Approval and rejection by managers with a reason.",
+   "Overdue dashboard and marking items returned."
+  ],
+  "out_of_scope": [
+   "Purchasing and asset depreciation.",
+   "Barcode scanning.",
+   "Enterprise identity federation."
+  ],
+  "constraints": [
+   "Synthetic demo data only.",
+   "Roles are enforced by the server."
+  ],
+  "systems": [
+   "No external systems; the application is self-contained with synthetic demo data."
+  ],
+  "success_measures": [
+   "Share of requests decided within one working day.",
+   "Number of overdue loans."
+  ],
+  "assumptions": [
+   {
+    "id": "ASM-1",
+    "statement": "Loans are limited to 60 days.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   },
+   {
+    "id": "ASM-2",
+    "statement": "A manager decides each request; staff cannot approve their own.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   }
+  ],
+  "open_issues": [],
+  "source_refs": [
+   {
+    "kind": "project",
+    "ref": "problem_statement"
+   }
+  ]
+ },
+ "questions": []
+}

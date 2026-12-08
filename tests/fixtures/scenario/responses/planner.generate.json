@@ -1,0 +1,279 @@
+{
+  "tasks": [
+    {
+      "key": "TASK-001",
+      "title": "Scaffold the service",
+      "description": "Create the repository from the approved python-fastapi-service template.",
+      "kind": "scaffold",
+      "story_refs": [],
+      "acceptance_criterion_refs": [],
+      "technical_refs": [
+        "ADR-001"
+      ],
+      "depends_on": [],
+      "estimate_points": 1,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "scaffold_template": "fullstack-fastapi-react",
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-002",
+      "title": "Data model and persistence",
+      "description": "Create app/database.py (engine, session factory, get_db) and app/models.py (DataRequest, RoutingRule, Decision, AuditRecord) per DM-001.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-001",
+        "US-003",
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [],
+      "technical_refs": [
+        "NFR-003"
+      ],
+      "depends_on": [
+        "TASK-001"
+      ],
+      "estimate_points": 3,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-003",
+      "title": "Routing rules and routing service",
+      "description": "Create app/services/audit.py, app/services/routing.py and app/seed.py with the synthetic rules; seed rules at start-up in app/main.py.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-003"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-003-1",
+        "AC-003-2"
+      ],
+      "technical_refs": [
+        "ADR-004"
+      ],
+      "depends_on": [
+        "TASK-002"
+      ],
+      "estimate_points": 3,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-004",
+      "title": "Submission, validation and clarification API",
+      "description": "Create app/identity.py, app/schemas.py, app/services/requests.py and app/api/requests.py (POST/GET/PATCH /api/requests); register the router.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-001",
+        "US-002"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-1",
+        "AC-001-2",
+        "AC-001-3",
+        "AC-002-1",
+        "AC-002-2"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "estimate_points": 5,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-005",
+      "title": "Approval decision API",
+      "description": "Create app/services/approvals.py and app/api/decisions.py (POST /api/requests/{reference}/decision); add decision schemas; register the router.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-004-1",
+        "AC-004-2",
+        "AC-004-3"
+      ],
+      "technical_refs": [
+        "NFR-002"
+      ],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "estimate_points": 3,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-006",
+      "title": "Web pages for the vertical slice",
+      "description": "Create app/web/routes.py, templates and stylesheet for identity, request list, submission form, detail, clarification and decision.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-001",
+        "US-002",
+        "US-004"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-001-3",
+        "AC-002-1"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "estimate_points": 5,
+      "priority": "must",
+      "milestone": "Vertical slice: submit, route and approve",
+      "milestone_order": 1,
+      "assignee_ref": "AGT-005"
+    },
+    {
+      "key": "TASK-007",
+      "title": "Fulfilment package attachment",
+      "description": "Attachment endpoint with type/size checks; release after approval.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-005"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-005-1",
+        "AC-005-2",
+        "AC-005-3"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "estimate_points": 5,
+      "priority": "should",
+      "milestone": "Fulfilment, audit and administration",
+      "milestone_order": 2,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-008",
+      "title": "Request history view",
+      "description": "History endpoint and page for auditors.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-006"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-006-1",
+        "AC-006-2"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "estimate_points": 3,
+      "priority": "must",
+      "milestone": "Fulfilment, audit and administration",
+      "milestone_order": 2,
+      "assignee_ref": "AGT-004"
+    },
+    {
+      "key": "TASK-009",
+      "title": "Routing rule administration",
+      "description": "Administrator endpoints and page to manage rules with audit.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-007"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-007-1",
+        "AC-007-2"
+      ],
+      "technical_refs": [
+        "ADR-004"
+      ],
+      "depends_on": [
+        "TASK-003"
+      ],
+      "estimate_points": 5,
+      "priority": "should",
+      "milestone": "Fulfilment, audit and administration",
+      "milestone_order": 2,
+      "assignee_ref": "AGT-005"
+    },
+    {
+      "key": "TASK-010",
+      "title": "In-application notifications",
+      "description": "Notifications on routing and decisions.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-010"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-010-1"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-005"
+      ],
+      "estimate_points": 3,
+      "priority": "could",
+      "milestone": "Fulfilment, audit and administration",
+      "milestone_order": 2,
+      "assignee_ref": "AGT-005"
+    },
+    {
+      "key": "TASK-011",
+      "title": "Operational dashboard",
+      "description": "Dashboard aggregates and filters computed from request records.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-008"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-008-1",
+        "AC-008-2"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-008"
+      ],
+      "estimate_points": 5,
+      "priority": "should",
+      "milestone": "Insight and assistance",
+      "milestone_order": 3,
+      "assignee_ref": "AGT-005"
+    },
+    {
+      "key": "TASK-012",
+      "title": "AI-assisted field extraction",
+      "description": "Extraction adapter behind an approved model endpoint; blocked until an endpoint is added to the catalogue.",
+      "kind": "implementation",
+      "story_refs": [
+        "US-009"
+      ],
+      "acceptance_criterion_refs": [
+        "AC-009-1",
+        "AC-009-2"
+      ],
+      "technical_refs": [],
+      "depends_on": [
+        "TASK-004"
+      ],
+      "estimate_points": 8,
+      "priority": "could",
+      "milestone": "Insight and assistance",
+      "milestone_order": 3,
+      "assignee_ref": "AGT-004"
+    }
+  ],
+  "stories_without_tasks": []
+}

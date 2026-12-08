@@ -1,0 +1,88 @@
+{
+ "brief": {
+  "key": "BRIEF-001",
+  "title": "Meeting Room Booking",
+  "problem_statement": "Employees reserve meeting rooms through shared calendars and chat. Rooms get double-booked, nobody can see what is free and room details are out of date.",
+  "business_objectives": [
+   {
+    "id": "OBJ-1",
+    "statement": "Show which rooms are free at which times on any day."
+   },
+   {
+    "id": "OBJ-2",
+    "statement": "Let employees book a slot with a purpose and never double-book a room."
+   },
+   {
+    "id": "OBJ-3",
+    "statement": "Let employees cancel their own bookings to release rooms."
+   },
+   {
+    "id": "OBJ-4",
+    "statement": "Let administrators keep the list of rooms and their capacity current."
+   }
+  ],
+  "users": [
+   {
+    "role": "Employee",
+    "description": "Looks for a free room, books it and cancels their own bookings."
+   },
+   {
+    "role": "Administrator",
+    "description": "Manages rooms and capacity and can cancel any booking."
+   }
+  ],
+  "in_scope": [
+   "Room availability by day.",
+   "Booking in 30-minute slots with a purpose.",
+   "Double-booking prevention.",
+   "Cancelling bookings.",
+   "Room administration."
+  ],
+  "out_of_scope": [
+   "Calendar integration.",
+   "Recurring bookings.",
+   "Enterprise identity."
+  ],
+  "constraints": [
+   "Synthetic demo data only.",
+   "Rooms are bookable 08:00 to 18:00 in 30-minute steps."
+  ],
+  "systems": [
+   "No external systems; the application is self-contained with synthetic demo data."
+  ],
+  "success_measures": [
+   "Number of double-booking incidents (target zero).",
+   "Room utilisation."
+  ],
+  "assumptions": [
+   {
+    "id": "ASM-1",
+    "statement": "Bookings are in 30-minute steps within opening hours.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   },
+   {
+    "id": "ASM-2",
+    "statement": "Cancelling frees the slot at once.",
+    "source_refs": [
+     {
+      "kind": "project",
+      "ref": "problem_statement"
+     }
+    ]
+   }
+  ],
+  "open_issues": [],
+  "source_refs": [
+   {
+    "kind": "project",
+    "ref": "problem_statement"
+   }
+  ]
+ },
+ "questions": []
+}

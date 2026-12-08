@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "SandboxStep": {
+      "description": "Allowlisted commands that may run inside the isolated sandbox.",
+      "enum": [
+        "build",
+        "backend_build",
+        "frontend_build",
+        "test",
+        "lint",
+        "sast",
+        "openapi"
+      ],
+      "title": "SandboxStep",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "step": {
+      "$ref": "#/$defs/SandboxStep"
+    },
+    "exit_code": {
+      "title": "Exit Code",
+      "type": "integer"
+    },
+    "stdout": {
+      "title": "Stdout",
+      "type": "string"
+    },
+    "stderr": {
+      "title": "Stderr",
+      "type": "string"
+    },
+    "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "timed_out": {
+      "default": false,
+      "title": "Timed Out",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "step",
+    "exit_code",
+    "stdout",
+    "stderr",
+    "duration_ms"
+  ],
+  "title": "SandboxResult",
+  "type": "object"
+}

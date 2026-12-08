@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "ApprovalRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "title": "Gate",
+          "type": "string"
+        },
+        "decided_by": {
+          "title": "Decided By",
+          "type": "string"
+        },
+        "decided_at": {
+          "title": "Decided At",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "gate",
+        "decided_by",
+        "decided_at",
+        "status"
+      ],
+      "title": "ApprovalRecord",
+      "type": "object"
+    },
+    "GateResult": {
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "title": "Gate",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "gate",
+        "passed",
+        "blocking",
+        "summary"
+      ],
+      "title": "GateResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^REL-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "commit_sha": {
+      "title": "Commit Sha",
+      "type": "string"
+    },
+    "archive_storage_key": {
+      "title": "Archive Storage Key",
+      "type": "string"
+    },
+    "included_task_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Included Task Refs",
+      "type": "array"
+    },
+    "test_execution_ref": {
+      "title": "Test Execution Ref",
+      "type": "string"
+    },
+    "gates": {
+      "items": {
+        "$ref": "#/$defs/GateResult"
+      },
+      "title": "Gates",
+      "type": "array"
+    },
+    "approvals": {
+      "items": {
+        "$ref": "#/$defs/ApprovalRecord"
+      },
+      "title": "Approvals",
+      "type": "array"
+    },
+    "release_notes_md": {
+      "title": "Release Notes Md",
+      "type": "string"
+    },
+    "known_limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Known Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "version",
+    "commit_sha",
+    "archive_storage_key",
+    "included_task_refs",
+    "test_execution_ref",
+    "gates",
+    "approvals",
+    "release_notes_md",
+    "known_limitations"
+  ],
+  "title": "ReleasePackage",
+  "type": "object"
+}

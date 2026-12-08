@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^RB-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "content_md": {
+      "title": "Content Md",
+      "type": "string"
+    },
+    "commit_sha": {
+      "title": "Commit Sha",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "content_md",
+    "commit_sha"
+  ],
+  "title": "Runbook",
+  "type": "object"
+}

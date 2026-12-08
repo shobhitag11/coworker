@@ -1,0 +1,191 @@
+{
+ "test_plan": {
+  "key": "TP-001",
+  "scope": "Every user story of the application",
+  "strategy": "Acceptance tests drive the real API through the FastAPI TestClient against an isolated SQLite database, one scenario per acceptance criterion group.",
+  "test_levels": [
+   "api"
+  ],
+  "entry_criteria": [
+   "Build gate passed in the sandbox."
+  ],
+  "exit_criteria": [
+   "All test cases pass.",
+   "Every acceptance criterion is covered."
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "test_cases": [
+  {
+   "key": "TC-001",
+   "title": "Agent logs complaint with category and severity",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_agent_logs_complaint_with_category_and_severity"
+  },
+  {
+   "key": "TC-002",
+   "title": "Logging validates input",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-2"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_logging_validates_input"
+  },
+  {
+   "key": "TC-003",
+   "title": "Only agents log complaints",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-3"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_only_agents_log_complaints"
+  },
+  {
+   "key": "TC-004",
+   "title": "Each category is assigned to its resolution team",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-1"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_each_category_is_assigned_to_its_resolution_team"
+  },
+  {
+   "key": "TC-005",
+   "title": "Team only sees its own queue",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-2"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_team_only_sees_its_own_queue"
+  },
+  {
+   "key": "TC-006",
+   "title": "Team updates status with a note",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-1"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_team_updates_status_with_a_note"
+  },
+  {
+   "key": "TC-007",
+   "title": "Update requires a note and a valid transition",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-2"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_update_requires_a_note_and_a_valid_transition"
+  },
+  {
+   "key": "TC-008",
+   "title": "Wrong team and agents cannot update",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-3"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_wrong_team_and_agents_cannot_update"
+  },
+  {
+   "key": "TC-009",
+   "title": "Supervisor sees open complaints by age oldest first",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-1"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_supervisor_sees_open_complaints_by_age_oldest_first"
+  },
+  {
+   "key": "TC-010",
+   "title": "Resolved complaints leave the supervisor view",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-2"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_resolved_complaints_leave_the_supervisor_view"
+  },
+  {
+   "key": "TC-011",
+   "title": "Supervisor view is restricted",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-3"
+   ],
+   "test_file": "tests/acceptance/test_complaint_stories.py",
+   "test_function": "test_supervisor_view_is_restricted"
+  }
+ ],
+ "files": [
+  {
+   "path": "backend/tests/acceptance/__init__.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/__init__.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/conftest.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/conftest.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/test_complaint_stories.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/test_complaint_stories.py"
+   }
+  }
+ ]
+}

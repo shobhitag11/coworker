@@ -1,0 +1,59 @@
+# Approved technology catalogue for GENERATED applications.
+#
+# The Solution Architect capability may only select entries from this list;
+# the architecture validator rejects any other catalogue_id. Entries are
+# limited to what the sandbox image (infra/toolchain) can build
+# and test offline. Changing this file is a governance decision: record an ADR.
+version: "0.2.0"
+entries:
+  - id: python-3.11
+    area: language-backend
+    name: Python 3.11
+  - id: fastapi
+    area: backend-framework
+    name: FastAPI 0.115 (JSON API under /api, serves the built frontend)
+  - id: sqlalchemy-2
+    area: data-access
+    name: SQLAlchemy 2.0 ORM
+  - id: pydantic-2
+    area: validation
+    name: Pydantic 2
+  - id: sqlite
+    area: database-development
+    name: SQLite (development, test and preview)
+  - id: postgresql
+    area: database-production
+    name: PostgreSQL via DATABASE_URL (not exercised in the sandbox)
+  - id: typescript
+    area: language-frontend
+    name: TypeScript 5 (strict)
+  - id: react
+    area: frontend
+    name: React 19 single-page application
+  - id: react-router
+    area: frontend-routing
+    name: react-router-dom 7
+  - id: vite
+    area: frontend-build
+    name: Vite 8
+  - id: pytest
+    area: testing
+    name: pytest with FastAPI TestClient (httpx)
+  - id: ruff
+    area: static-analysis
+    name: Ruff linter
+  - id: bandit
+    area: security-analysis
+    name: Bandit SAST
+  - id: local-launcher
+    area: packaging
+    name: One-click launcher (run.bat / run.command / run.sh) that runs the app with local Python and Node.js
+  - id: header-demo-identity
+    area: identity
+    name: Demo identity via request headers (development only)
+    notes: Enterprise identity federation is out of scope; replace before any shared deployment.
+
+scaffold_templates:
+  - id: fullstack-fastapi-react
+    description: FastAPI + SQLAlchemy backend (backend/) and React + TypeScript + Vite frontend (frontend/) served as one app; pytest, ruff, bandit.
+    requires: [python-3.11, fastapi, sqlalchemy-2, sqlite, typescript, react, vite, pytest]

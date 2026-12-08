@@ -1,0 +1,263 @@
+{
+ "requirements": [
+  {
+   "key": "REQ-001",
+   "title": "Log a complaint",
+   "description": "Agents record customer, contact, category, severity and description; each complaint gets a unique reference and starts open.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-1"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-002",
+   "title": "Assign to a team by category",
+   "description": "Each category is routed to its resolution team, and a team only sees its own queue.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-2"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-003",
+   "title": "Status updates with notes",
+   "description": "Teams move a complaint through in progress and resolved with a mandatory note; invalid transitions are refused; supervisors close.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-3"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-004",
+   "title": "Open complaints by age",
+   "description": "Supervisors see open and in-progress complaints oldest first, with age buckets and counts per team.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-4"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-005",
+   "title": "Search and filter complaints",
+   "description": "Users filter by status, category and severity and search text.",
+   "type": "functional",
+   "priority": "should",
+   "objective_refs": [
+    "OBJ-3"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-001",
+   "title": "Server-side authorisation",
+   "description": "Only agents log, only a team or supervisor updates, and teams cannot see other queues.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-002",
+   "title": "Synthetic data only",
+   "description": "The application uses synthetic demo data and connects to no production systems.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  }
+ ],
+ "epics": [
+  {
+   "key": "EPIC-001",
+   "title": "Customer Complaint Management",
+   "description": "A utility's customer service agents receive complaints by phone and e-mail. They are tracked in spreadsheets, routed by hand to the right team and nobody sees how long complaints have been open.",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "NFR-001",
+    "NFR-002"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "key": "FEAT-001",
+   "title": "Complaint intake and routing",
+   "epic_ref": "EPIC-001",
+   "description": "Log complaints and route them.",
+   "requirement_refs": [
+    "NFR-001",
+    "REQ-001",
+    "REQ-002",
+    "REQ-005"
+   ]
+  },
+  {
+   "key": "FEAT-002",
+   "title": "Resolution and oversight",
+   "epic_ref": "EPIC-001",
+   "description": "Team updates and supervisor view.",
+   "requirement_refs": [
+    "NFR-001",
+    "REQ-003",
+    "REQ-004"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "key": "US-001",
+   "title": "Log a complaint",
+   "as_a": "support agent",
+   "i_want": "to log a complaint with category and severity",
+   "so_that": "it is recorded and routed",
+   "feature_ref": "FEAT-001",
+   "requirement_refs": [
+    "REQ-001",
+    "NFR-001"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-002",
+   "title": "Route complaints to the right team",
+   "as_a": "resolution team member",
+   "i_want": "complaints assigned to my team by category",
+   "so_that": "I only work relevant complaints",
+   "feature_ref": "FEAT-001",
+   "requirement_refs": [
+    "REQ-002",
+    "REQ-005"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-003",
+   "title": "Update status with notes",
+   "as_a": "resolution team member",
+   "i_want": "to update a complaint's status with a note",
+   "so_that": "the customer history is clear",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-003",
+    "NFR-001"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-004",
+   "title": "See open complaints by age",
+   "as_a": "supervisor",
+   "i_want": "open complaints sorted by age",
+   "so_that": "nothing is left waiting",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-004"
+   ],
+   "priority": "must"
+  }
+ ],
+ "acceptance_criteria": [
+  {
+   "key": "AC-001-1",
+   "story_ref": "US-001",
+   "statement": "A complaint records customer, contact, category, severity and description."
+  },
+  {
+   "key": "AC-001-2",
+   "story_ref": "US-001",
+   "statement": "Invalid category, severity or a too-short description is rejected."
+  },
+  {
+   "key": "AC-001-3",
+   "story_ref": "US-001",
+   "statement": "Only agents can log complaints."
+  },
+  {
+   "key": "AC-002-1",
+   "story_ref": "US-002",
+   "statement": "Each category is assigned to its resolution team on logging."
+  },
+  {
+   "key": "AC-002-2",
+   "story_ref": "US-002",
+   "statement": "A team only sees its own queue and cannot open other teams' complaints."
+  },
+  {
+   "key": "AC-003-1",
+   "story_ref": "US-003",
+   "statement": "A team moves a complaint to in progress or resolved with a note."
+  },
+  {
+   "key": "AC-003-2",
+   "story_ref": "US-003",
+   "statement": "A note is required and invalid transitions are refused; only a supervisor closes."
+  },
+  {
+   "key": "AC-003-3",
+   "story_ref": "US-003",
+   "statement": "Teams cannot update other teams' complaints and agents cannot update at all."
+  },
+  {
+   "key": "AC-004-1",
+   "story_ref": "US-004",
+   "statement": "Open and in-progress complaints are listed oldest first with age buckets."
+  },
+  {
+   "key": "AC-004-2",
+   "story_ref": "US-004",
+   "statement": "Resolved complaints leave the view."
+  },
+  {
+   "key": "AC-004-3",
+   "story_ref": "US-004",
+   "statement": "Only supervisors can open the view."
+  }
+ ]
+}

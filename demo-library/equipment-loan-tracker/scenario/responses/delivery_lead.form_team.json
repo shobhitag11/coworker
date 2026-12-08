@@ -1,0 +1,304 @@
+{
+ "rationale": "A small cross-functional team: analysis and design up front, one backend and one frontend engineer, QA and an equipment-operations specialist for the loan rules.",
+ "agents": [
+  {
+   "key": "AGT-001",
+   "name": "Meera Iyer",
+   "role": "Delivery Lead",
+   "capability": "delivery",
+   "persona": "Calm, structured lead who keeps scope tight and unblocks the team.",
+   "responsibilities": [
+    "Plan the delivery",
+    "Track progress",
+    "Sign off the release"
+   ],
+   "skills": [
+    "delivery planning",
+    "risk management"
+   ]
+  },
+  {
+   "key": "AGT-002",
+   "name": "Daniel Okafor",
+   "role": "Business Analyst",
+   "capability": "analysis",
+   "persona": "Curious analyst who turns vague asks into testable stories.",
+   "responsibilities": [
+    "Clarify scope and users",
+    "Write requirements and stories",
+    "Define acceptance criteria"
+   ],
+   "skills": [
+    "requirements",
+    "process mapping"
+   ]
+  },
+  {
+   "key": "AGT-003",
+   "name": "Sofia Lindqvist",
+   "role": "Solution Architect",
+   "capability": "architecture",
+   "persona": "Pragmatic architect who prefers boring, proven technology.",
+   "responsibilities": [
+    "Choose approved technology",
+    "Design components and data model",
+    "Record decisions"
+   ],
+   "skills": [
+    "API design",
+    "data modelling"
+   ]
+  },
+  {
+   "key": "AGT-004",
+   "name": "Arjun Menon",
+   "role": "Backend Engineer",
+   "capability": "engineering",
+   "persona": "Careful engineer who puts every rule on the server and tests it.",
+   "responsibilities": [
+    "Implement the API and rules",
+    "Seed demo data",
+    "Fix defects"
+   ],
+   "skills": [
+    "Python",
+    "FastAPI",
+    "SQLAlchemy"
+   ]
+  },
+  {
+   "key": "AGT-005",
+   "name": "Chloe Bennett",
+   "role": "Frontend Engineer",
+   "capability": "engineering",
+   "persona": "Detail-oriented engineer who cares about clear, accessible screens.",
+   "responsibilities": [
+    "Build the React screens",
+    "Keep the UI consistent",
+    "Handle errors gracefully"
+   ],
+   "skills": [
+    "React",
+    "TypeScript",
+    "CSS"
+   ]
+  },
+  {
+   "key": "AGT-006",
+   "name": "Tomasz Kowalski",
+   "role": "QA Lead",
+   "capability": "testing",
+   "persona": "Sceptical tester who tries to break every rule before users do.",
+   "responsibilities": [
+    "Write acceptance tests",
+    "Verify end to end",
+    "Report defects"
+   ],
+   "skills": [
+    "pytest",
+    "exploratory testing"
+   ]
+  },
+  {
+   "key": "AGT-007",
+   "name": "Grace Mwangi",
+   "role": "Equipment Operations Specialist",
+   "capability": "specialist",
+   "persona": "Practical operations lead who knows how loans go wrong in real teams.",
+   "responsibilities": [
+    "Review loan rules",
+    "Check overdue handling"
+   ],
+   "skills": [
+    "asset management",
+    "operations"
+   ]
+  }
+ ],
+ "tickets": [
+  {
+   "ref": "K1",
+   "phase": "discovery",
+   "type": "story",
+   "title": "Confirm scope, roles and assumptions for the equipment loan tracker",
+   "description": "Capture who uses the application, what is in and out of scope, and the assumptions made.",
+   "approach": "Read the brief, list the user roles and record explicit assumptions.",
+   "definition_of_done": [
+    "Use-case brief with objectives and users",
+    "Assumptions have sources"
+   ],
+   "assignee": "AGT-002",
+   "priority": "high",
+   "depends_on": []
+  },
+  {
+   "ref": "K2",
+   "phase": "requirements",
+   "type": "story",
+   "title": "Write requirements, stories and acceptance criteria",
+   "description": "Turn the brief into traceable requirements, user stories and testable acceptance criteria.",
+   "approach": "Derive requirements from objectives; give every story acceptance criteria.",
+   "definition_of_done": [
+    "Requirements traced to objectives",
+    "Every story has acceptance criteria"
+   ],
+   "assignee": "AGT-002",
+   "priority": "high",
+   "depends_on": [
+    "K1"
+   ]
+  },
+  {
+   "ref": "K3",
+   "phase": "requirements",
+   "type": "task",
+   "title": "Review equipment loan rules",
+   "description": "Check that the equipment loan rules in the requirements are complete and unambiguous.",
+   "approach": "Compare each rule with its acceptance criteria and note gaps.",
+   "definition_of_done": [
+    "Rules reviewed",
+    "Gaps recorded"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K2"
+   ]
+  },
+  {
+   "ref": "K4",
+   "phase": "design",
+   "type": "story",
+   "title": "Design the architecture, data model and API",
+   "description": "Choose approved technology, define components, data model, API and workflow.",
+   "approach": "Allocate every must requirement to a component and record decisions as ADRs.",
+   "definition_of_done": [
+    "Architecture package approved",
+    "Every must requirement allocated"
+   ],
+   "assignee": "AGT-003",
+   "priority": "high",
+   "depends_on": [
+    "K2"
+   ]
+  },
+  {
+   "ref": "K5",
+   "phase": "design",
+   "type": "task",
+   "title": "Review data model for equipment loan",
+   "description": "Check the entities and fields support the rules and reporting the application needs.",
+   "approach": "Walk each story through the data model.",
+   "definition_of_done": [
+    "Data model reviewed"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K4"
+   ]
+  },
+  {
+   "ref": "K6",
+   "phase": "planning",
+   "type": "story",
+   "title": "Plan the delivery",
+   "description": "Break the design into traceable implementation tasks and order them.",
+   "approach": "One scaffold task, then foundation, rules, UI shell and screens.",
+   "definition_of_done": [
+    "Every story has a task",
+    "Dependencies acyclic"
+   ],
+   "assignee": "AGT-001",
+   "priority": "high",
+   "depends_on": [
+    "K4"
+   ]
+  },
+  {
+   "ref": "K7",
+   "phase": "build",
+   "type": "story",
+   "title": "Build the backend",
+   "description": "Implement models, seed data, API and business rules.",
+   "approach": "Models and seed first, then endpoints and rule checks.",
+   "definition_of_done": [
+    "Backend builds",
+    "Rules enforced on the server"
+   ],
+   "assignee": "AGT-004",
+   "priority": "high",
+   "depends_on": [
+    "K6"
+   ]
+  },
+  {
+   "ref": "K8",
+   "phase": "build",
+   "type": "story",
+   "title": "Build the web UI",
+   "description": "Implement the React screens for every role.",
+   "approach": "Shared client and styles first, then each screen.",
+   "definition_of_done": [
+    "Frontend builds",
+    "Every story reachable in the UI"
+   ],
+   "assignee": "AGT-005",
+   "priority": "high",
+   "depends_on": [
+    "K6"
+   ]
+  },
+  {
+   "ref": "K9",
+   "phase": "build",
+   "type": "task",
+   "title": "Check equipment loan behaviour in the build",
+   "description": "Spot-check the implemented behaviour against the rules.",
+   "approach": "Exercise the main journeys.",
+   "definition_of_done": [
+    "Behaviour matches the rules"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K7"
+   ]
+  },
+  {
+   "ref": "K10",
+   "phase": "testing",
+   "type": "story",
+   "title": "Verify acceptance criteria and run the application end to end",
+   "description": "Run the acceptance tests and the end-to-end verification against the running application.",
+   "approach": "Tests first, then drive every journey through the running app.",
+   "definition_of_done": [
+    "All acceptance tests pass",
+    "End-to-end verification passes"
+   ],
+   "assignee": "AGT-006",
+   "priority": "high",
+   "depends_on": [
+    "K7",
+    "K8"
+   ]
+  },
+  {
+   "ref": "K11",
+   "phase": "release",
+   "type": "task",
+   "title": "Prepare and sign off the release",
+   "description": "Assemble the release package, documentation and runbook.",
+   "approach": "Confirm gates, then package.",
+   "definition_of_done": [
+    "Release package built",
+    "Runbook present"
+   ],
+   "assignee": "AGT-001",
+   "priority": "high",
+   "depends_on": [
+    "K10"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,507 @@
+{
+ "architecture": {
+  "key": "ARCH-001",
+  "title": "Customer Complaint Management",
+  "overview": "One FastAPI service exposes a JSON API under /api and serves the built React app. Routing and status rules live in the API layer; SQLAlchemy persists complaints and their notes.",
+  "context": "Used by support agents, resolution teams and supervisors. No external systems.",
+  "technology_choices": [
+   {
+    "area": "language",
+    "catalogue_id": "python-3.11",
+    "rationale": "Runtime of the approved sandbox."
+   },
+   {
+    "area": "backend-framework",
+    "catalogue_id": "fastapi",
+    "rationale": "JSON API and static hosting of the UI in one service.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "language-frontend",
+    "catalogue_id": "typescript",
+    "rationale": "Typed frontend code.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend",
+    "catalogue_id": "react",
+    "rationale": "Single-page UI served by the backend.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend-build",
+    "catalogue_id": "vite",
+    "rationale": "Frontend build in the sandbox.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "data-access",
+    "catalogue_id": "sqlalchemy-2",
+    "rationale": "ORM; portable between SQLite and PostgreSQL.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-development",
+    "catalogue_id": "sqlite",
+    "rationale": "Isolated database per test and per preview.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-production",
+    "catalogue_id": "postgresql",
+    "rationale": "Target database for shared environments.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "validation",
+    "catalogue_id": "pydantic-2",
+    "rationale": "Request and response validation."
+   },
+   {
+    "area": "testing",
+    "catalogue_id": "pytest",
+    "rationale": "Acceptance tests through the FastAPI TestClient."
+   },
+   {
+    "area": "static-analysis",
+    "catalogue_id": "ruff",
+    "rationale": "Lint gate."
+   },
+   {
+    "area": "security-analysis",
+    "catalogue_id": "bandit",
+    "rationale": "SAST gate."
+   },
+   {
+    "area": "packaging",
+    "catalogue_id": "local-launcher",
+    "rationale": "One-click launcher scripts."
+   },
+   {
+    "area": "identity",
+    "catalogue_id": "header-demo-identity",
+    "rationale": "Federation is out of scope for this application.",
+    "adr_ref": "ADR-003"
+   }
+  ],
+  "security_design": "The server resolves the caller from X-User-Id and enforces role and team boundaries on every call. Identity is a development-only mechanism to be replaced before shared use.",
+  "deployment_view": "One local process started by the one-click launcher; the SQLite file lives beside the app. Shared environments set DATABASE_URL to PostgreSQL.",
+  "diagram_mermaid": "flowchart LR\n  U[Agents, teams, supervisors] --> UI[React UI]\n  UI --> API[FastAPI /api]\n  API --> ROUTE[Routing by category]\n  API --> FLOW[Status workflow]\n  API --> BOARD[Age view]\n  ROUTE --> DB[(SQLite)]\n  FLOW --> DB\n  BOARD --> DB",
+  "requirement_refs": [
+   "REQ-001",
+   "REQ-002",
+   "REQ-003",
+   "REQ-004",
+   "REQ-005",
+   "NFR-001",
+   "NFR-002"
+  ]
+ },
+ "components": [
+  {
+   "key": "COMP-001",
+   "name": "Complaint intake",
+   "responsibility": "Validates and records complaints and assigns the team by category.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "POST /api/complaints"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ]
+  },
+  {
+   "key": "COMP-002",
+   "name": "Resolution workflow",
+   "responsibility": "Lists queues, enforces status transitions and records notes.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "GET /api/complaints",
+    "POST /api/complaints/{id}/updates"
+   ],
+   "requirement_refs": [
+    "REQ-003",
+    "REQ-005"
+   ]
+  },
+  {
+   "key": "COMP-003",
+   "name": "Supervisor view",
+   "responsibility": "Computes ages, buckets and per-team counts.",
+   "technology": "FastAPI",
+   "interfaces": [
+    "GET /api/supervisor/open"
+   ],
+   "requirement_refs": [
+    "REQ-004"
+   ]
+  },
+  {
+   "key": "COMP-004",
+   "name": "Access control",
+   "responsibility": "Resolves the caller and enforces role and team boundaries.",
+   "technology": "FastAPI dependencies",
+   "interfaces": [
+    "X-User-Id"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "COMP-005",
+   "name": "Persistence and demo data",
+   "responsibility": "ORM models, schema creation and seed data.",
+   "technology": "SQLAlchemy 2",
+   "interfaces": [
+    "models",
+    "seed"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "COMP-006",
+   "name": "Web UI",
+   "responsibility": "React screens per role.",
+   "technology": "React + TypeScript",
+   "interfaces": [
+    "/"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-003",
+    "REQ-004"
+   ]
+  }
+ ],
+ "data_model": {
+  "key": "DM-001",
+  "entities": [
+   {
+    "name": "User",
+    "description": "A person with a role and, for teams, a team.",
+    "fields": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "email",
+      "type": "string",
+      "required": true,
+      "description": "Unique"
+     },
+     {
+      "name": "role",
+      "type": "enum(agent,team,supervisor)",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "team",
+      "type": "string",
+      "required": false,
+      "description": ""
+     }
+    ],
+    "relationships": []
+   },
+   {
+    "name": "Complaint",
+    "description": "A customer complaint.",
+    "fields": [
+     {
+      "name": "reference",
+      "type": "string",
+      "required": true,
+      "description": "CMP-nnnn"
+     },
+     {
+      "name": "customer_name",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "severity",
+      "type": "enum(low,medium,high,critical)",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "status",
+      "type": "enum(open,in_progress,resolved,closed)",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "team",
+      "type": "string",
+      "required": true,
+      "description": "From category"
+     },
+     {
+      "name": "created_at",
+      "type": "datetime",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": [
+     "logged by User"
+    ]
+   },
+   {
+    "name": "Note",
+    "description": "A status update with a note.",
+    "fields": [
+     {
+      "name": "status",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "text",
+      "type": "text",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "created_at",
+      "type": "datetime",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": [
+     "belongs to Complaint",
+     "written by User"
+    ]
+   }
+  ],
+  "requirement_refs": [
+   "REQ-001",
+   "REQ-003",
+   "NFR-002"
+  ]
+ },
+ "api_specification": {
+  "key": "API-001",
+  "base_path": "/",
+  "endpoints": [
+   {
+    "method": "POST",
+    "path": "/api/complaints",
+    "summary": "Log a complaint",
+    "request_body": "NewComplaint",
+    "response": "Complaint",
+    "roles": [
+     "agent"
+    ],
+    "story_refs": [
+     "US-001"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/complaints",
+    "summary": "List the visible queue",
+    "request_body": null,
+    "response": "Complaint[]",
+    "roles": [
+     "agent",
+     "team",
+     "supervisor"
+    ],
+    "story_refs": [
+     "US-002"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/complaints/{id}",
+    "summary": "Complaint with history",
+    "request_body": null,
+    "response": "Complaint",
+    "roles": [
+     "agent",
+     "team",
+     "supervisor"
+    ],
+    "story_refs": [
+     "US-002"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/complaints/{id}/updates",
+    "summary": "Change status with a note",
+    "request_body": "Update",
+    "response": "Complaint",
+    "roles": [
+     "team",
+     "supervisor"
+    ],
+    "story_refs": [
+     "US-003"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/supervisor/open",
+    "summary": "Open complaints by age",
+    "request_body": null,
+    "response": "Board",
+    "roles": [
+     "supervisor"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   }
+  ]
+ },
+ "workflow": {
+  "key": "WF-001",
+  "name": "Complaint lifecycle",
+  "states": [
+   "open",
+   "in_progress",
+   "resolved",
+   "closed"
+  ],
+  "initial_state": "open",
+  "transitions": [
+   {
+    "from_state": "open",
+    "to_state": "in_progress",
+    "trigger": "team starts work",
+    "roles": [
+     "team",
+     "supervisor"
+    ]
+   },
+   {
+    "from_state": "open",
+    "to_state": "resolved",
+    "trigger": "team resolves",
+    "roles": [
+     "team",
+     "supervisor"
+    ]
+   },
+   {
+    "from_state": "in_progress",
+    "to_state": "resolved",
+    "trigger": "team resolves",
+    "roles": [
+     "team",
+     "supervisor"
+    ]
+   },
+   {
+    "from_state": "resolved",
+    "to_state": "in_progress",
+    "trigger": "reopened",
+    "roles": [
+     "team",
+     "supervisor"
+    ]
+   },
+   {
+    "from_state": "resolved",
+    "to_state": "closed",
+    "trigger": "supervisor closes",
+    "roles": [
+     "supervisor"
+    ]
+   }
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "decisions": [
+  {
+   "key": "ADR-001",
+   "title": "One FastAPI service hosting a React single-page UI",
+   "status": "proposed",
+   "context": "The application needs a JSON API and an interactive UI, run as one local process.",
+   "decision": "FastAPI serves the API under /api and the built React app at /.",
+   "consequences": "One process to run, test and preview; the UI is a static build.",
+   "alternatives": [
+    "Separate API and UI services",
+    "Server-rendered pages"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ]
+  },
+  {
+   "key": "ADR-002",
+   "title": "SQLAlchemy 2 over SQLite for the demo database",
+   "status": "proposed",
+   "context": "Data must persist between restarts without extra infrastructure.",
+   "decision": "Use SQLAlchemy models; SQLite for development, PostgreSQL via DATABASE_URL elsewhere.",
+   "consequences": "Zero-setup local runs; the schema is portable.",
+   "alternatives": [
+    "Raw SQL",
+    "In-memory"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "ADR-003",
+   "title": "Development-only identity through a request header",
+   "status": "proposed",
+   "context": "The application distinguishes roles, but enterprise identity is out of scope.",
+   "decision": "The signed-in person is sent as X-User-Id; the server looks up the role on every request.",
+   "consequences": "Easy to demonstrate roles; must be replaced by the approved identity provider before any shared deployment.",
+   "alternatives": [
+    "SSO integration"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "ADR-004",
+   "title": "Business rules enforced on the server",
+   "status": "proposed",
+   "context": "Rules such as category routing, team boundaries and valid status changes must hold regardless of the client used.",
+   "decision": "Every rule is checked in the API layer and covered by acceptance tests; the UI only reflects the server's answers.",
+   "consequences": "The rules cannot be bypassed from the browser.",
+   "alternatives": [
+    "Client-side checks"
+   ],
+   "requirement_refs": [
+    "REQ-002",
+    "REQ-003"
+   ]
+  }
+ ]
+}

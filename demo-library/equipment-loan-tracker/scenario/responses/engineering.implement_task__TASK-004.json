@@ -1,0 +1,26 @@
+{
+ "summary": "Added the API client, shared UI components and stylesheet.",
+ "changes": [
+  {
+   "path": "frontend/src/api.ts",
+   "action": "create",
+   "content": {
+    "$file": "TASK-004/frontend/src/api.ts"
+   }
+  },
+  {
+   "path": "frontend/src/ui.tsx",
+   "action": "create",
+   "content": {
+    "$file": "TASK-004/frontend/src/ui.tsx"
+   }
+  },
+  {
+   "path": "frontend/src/styles.css",
+   "action": "create",
+   "content": {
+    "$file": "TASK-004/frontend/src/styles.css"
+   }
+  }
+ ]
+}

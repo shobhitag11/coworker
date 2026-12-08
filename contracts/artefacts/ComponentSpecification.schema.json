@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^COMP-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "responsibility": {
+      "title": "Responsibility",
+      "type": "string"
+    },
+    "technology": {
+      "title": "Technology",
+      "type": "string"
+    },
+    "interfaces": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Interfaces",
+      "type": "array"
+    },
+    "requirement_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Requirement Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "name",
+    "responsibility",
+    "technology",
+    "requirement_refs"
+  ],
+  "title": "ComponentSpecification",
+  "type": "object"
+}

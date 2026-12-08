@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ item.reference }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>{{ item.reference }} &mdash; {{ item.title or "Untitled request" }}</h1>
+  <span class="status status-{{ item.status|lower }}">{{ item.status }}</span>
+</div>
+<dl class="card grid">
+  <dt>Requester</dt><dd>{{ item.requester }}</dd>
+  <dt>Business purpose</dt><dd>{{ item.business_purpose or "-" }}</dd>
+  <dt>Data subject</dt><dd>{{ item.data_subject or "-" }}</dd>
+  <dt>Category</dt><dd>{{ item.category or "-" }}</dd>
+  <dt>Geography</dt><dd>{{ item.geography or "-" }}</dd>
+  <dt>Date range</dt><dd>{{ item.date_range_start or "?" }} to {{ item.date_range_end or "?" }}</dd>
+  <dt>Granularity</dt><dd>{{ item.granularity or "-" }}</dd>
+  <dt>Urgency</dt><dd>{{ item.urgency }}</dd>
+  <dt>Format</dt><dd>{{ item.requested_format or "-" }}</dd>
+  <dt>Queue / owner</dt><dd>{{ item.assigned_queue or "-" }} / {{ item.assigned_owner or "-" }}</dd>
+</dl>
+
+{% if missing %}
+<section class="card warn">
+  <h2>Information needed</h2>
+  <ul>{% for m in missing %}<li><strong>{{ m.field }}</strong>: {{ m.explanation }}</li>{% endfor %}</ul>
+  {% if identity and identity.role == "requester" and identity.user == item.requester %}
+  <form method="post" action="/requests/{{ item.reference }}/details">
+    {% set form = {} %}
+    {% include "_fields.html" %}
+    <button type="submit">Supply details</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if identity and identity.role == "approver" and item.status == "AWAITING_APPROVAL" %}
+<section class="card">
+  <h2>Decision</h2>
+  <form method="post" action="/requests/{{ item.reference }}/decision">
+    <label>Reason<textarea name="reason" rows="2" required></textarea></label>
+    <div class="pair">
+      <button type="submit" name="decision" value="approve">Approve</button>
+      <button type="submit" name="decision" value="reject" class="secondary">Reject</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+{% if item.decisions %}
+<section class="card">
+  <h2>Decisions</h2>
+  <ul>{% for d in item.decisions %}<li>{{ d.decided_at.strftime("%Y-%m-%d %H:%M:%S") }} UTC &mdash; <strong>{{ d.decision }}</strong> by {{ d.decided_by }}: {{ d.reason }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

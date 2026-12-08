@@ -1,0 +1,8 @@
+{
+  "Q-001": "Support consumption, network-assets, outages and customer-service. Only the first three have owners today; requests with no matching rule must go to an administrator queue.",
+  "Q-002": "Only users with the approver role may approve or reject. Data owners cannot approve.",
+  "Q-003": "A reason is mandatory for every decision and each decision must be timestamped. Decisions are final in the first release; a new request is needed to change the outcome.",
+  "Q-004": "No platform connection. Data owners attach permitted synthetic sample files manually.",
+  "Q-005": "csv, xlsx or json, up to 10 MB per attachment.",
+  "Q-006": "Yes. A manager is a read-only role that only needs the dashboard."
+}

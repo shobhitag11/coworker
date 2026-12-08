@@ -1,0 +1,20 @@
+{
+  "readme_md": {
+    "$file": "DOCS/README.md"
+  },
+  "user_guide_md": {
+    "$file": "DOCS/user-guide.md"
+  },
+  "runbook_md": {
+    "$file": "DOCS/runbook.md"
+  },
+  "known_limitations": [
+    "Identity is a development-only demo mechanism (X-User/X-Role headers and a cookie); it must be replaced by the approved identity provider before any shared deployment.",
+    "Data is stored in SQLite; the schema is created at start-up and there is no migration tooling yet.",
+    "Fulfilment packages (US-005), request history view (US-006), routing rule administration (US-007) and notifications (US-010) are planned for milestone 2.",
+    "The dashboard (US-008) and AI-assisted extraction (US-009) are planned for milestone 3; extraction needs an approved model endpoint.",
+    "Requests in the administrator queue cannot yet be reassigned from the UI (routing administration is milestone 2).",
+    "Decisions are final; changing an outcome requires a new request.",
+    "Only synthetic data is used; no data platform is connected."
+  ]
+}

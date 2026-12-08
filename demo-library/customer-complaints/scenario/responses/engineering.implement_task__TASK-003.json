@@ -1,0 +1,19 @@
+{
+ "summary": "Implemented the API, routing, transitions and role checks.",
+ "changes": [
+  {
+   "path": "backend/app/api.py",
+   "action": "create",
+   "content": {
+    "$file": "TASK-003/backend/app/api.py"
+   }
+  },
+  {
+   "path": "backend/app/main.py",
+   "action": "create",
+   "content": {
+    "$file": "TASK-003/backend/app/main.py"
+   }
+  }
+ ]
+}

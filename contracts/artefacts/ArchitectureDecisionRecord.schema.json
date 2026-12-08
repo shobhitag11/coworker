@@ -1,0 +1,59 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^ADR-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "accepted",
+        "superseded"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "context": {
+      "title": "Context",
+      "type": "string"
+    },
+    "decision": {
+      "title": "Decision",
+      "type": "string"
+    },
+    "consequences": {
+      "title": "Consequences",
+      "type": "string"
+    },
+    "alternatives": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Alternatives",
+      "type": "array"
+    },
+    "requirement_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirement Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "status",
+    "context",
+    "decision",
+    "consequences"
+  ],
+  "title": "ArchitectureDecisionRecord",
+  "type": "object"
+}

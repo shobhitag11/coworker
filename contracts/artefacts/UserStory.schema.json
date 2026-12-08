@@ -1,0 +1,61 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^US-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "as_a": {
+      "title": "As A",
+      "type": "string"
+    },
+    "i_want": {
+      "title": "I Want",
+      "type": "string"
+    },
+    "so_that": {
+      "title": "So That",
+      "type": "string"
+    },
+    "feature_ref": {
+      "pattern": "^FEAT-\\d{3}$",
+      "title": "Feature Ref",
+      "type": "string"
+    },
+    "requirement_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Requirement Refs",
+      "type": "array"
+    },
+    "priority": {
+      "enum": [
+        "must",
+        "should",
+        "could",
+        "wont"
+      ],
+      "title": "Priority",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "as_a",
+    "i_want",
+    "so_that",
+    "feature_ref",
+    "requirement_refs",
+    "priority"
+  ],
+  "title": "UserStory",
+  "type": "object"
+}

@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "Documentation: narrative documents. Facts such as test counts, endpoints\nand commit identifiers are injected by the platform from real data, not\nwritten by the model (README 5.3: \"Must reflect actual implementation\").",
+  "properties": {
+    "readme_md": {
+      "minLength": 20,
+      "title": "Readme Md",
+      "type": "string"
+    },
+    "user_guide_md": {
+      "minLength": 20,
+      "title": "User Guide Md",
+      "type": "string"
+    },
+    "runbook_md": {
+      "minLength": 20,
+      "title": "Runbook Md",
+      "type": "string"
+    },
+    "known_limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Known Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "readme_md",
+    "user_guide_md",
+    "runbook_md"
+  ],
+  "title": "DocumentationOutput",
+  "type": "object"
+}

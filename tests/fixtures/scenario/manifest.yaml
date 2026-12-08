@@ -1,0 +1,14 @@
+# Recorded scenario used by the scripted model provider (COWORKER_MODEL_PROVIDER=scripted).
+name: data-request-management-pilot
+version: "0.1.0"
+description: >
+  Recorded capability responses for the README section 14 demonstration:
+  Data Request Management for an energy and utilities organisation. Content is
+  derived from README section 3 and the synthetic documents in ../requirements.
+  Regenerate responses/*.json with author_scenario.py.
+inputs:
+  documents:
+    - ../requirements/business-brief.md
+    - ../requirements/sample-request-form.md
+    - ../requirements/routing-rules.csv
+  clarification_answers: answers.json

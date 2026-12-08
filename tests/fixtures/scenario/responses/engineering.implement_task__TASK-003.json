@@ -1,0 +1,40 @@
+{
+  "summary": "Add audit and routing services, synthetic routing rules and start-up seeding.",
+  "changes": [
+    {
+      "path": "backend/app/services/__init__.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-003/app/services/__init__.py"
+      }
+    },
+    {
+      "path": "backend/app/services/audit.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-003/app/services/audit.py"
+      }
+    },
+    {
+      "path": "backend/app/services/routing.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-003/app/services/routing.py"
+      }
+    },
+    {
+      "path": "backend/app/seed.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-003/app/seed.py"
+      }
+    },
+    {
+      "path": "backend/app/main.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-003/app/main.py"
+      }
+    }
+  ]
+}

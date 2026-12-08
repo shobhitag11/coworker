@@ -1,0 +1,302 @@
+{
+  "$defs": {
+    "Assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^ASM-\\d{1,3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "BusinessObjective": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^OBJ-\\d{1,3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 5,
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "title": "BusinessObjective",
+      "type": "object"
+    },
+    "ClarifyingQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^Q-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Why the answer is needed - which unknown it resolves",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "request_types",
+            "user_roles",
+            "approval_criteria",
+            "data_sources",
+            "response_formats",
+            "constraints",
+            "scope",
+            "success_measures",
+            "other"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "blocking": {
+          "description": "True when requirements cannot be produced without the answer",
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "question",
+        "rationale",
+        "category",
+        "blocking"
+      ],
+      "title": "ClarifyingQuestion",
+      "type": "object"
+    },
+    "OpenIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^ISS-\\d{1,3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "blocking": {
+          "default": false,
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "title": "OpenIssue",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "brief",
+            "clarification",
+            "artefact",
+            "project",
+            "standard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "description": "Document filename, artefact key, question key or standard id",
+          "title": "Ref",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "UseCaseBrief": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^BRIEF-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "problem_statement": {
+          "title": "Problem Statement",
+          "type": "string"
+        },
+        "business_objectives": {
+          "items": {
+            "$ref": "#/$defs/BusinessObjective"
+          },
+          "minItems": 1,
+          "title": "Business Objectives",
+          "type": "array"
+        },
+        "users": {
+          "items": {
+            "$ref": "#/$defs/UserGroup"
+          },
+          "minItems": 1,
+          "title": "Users",
+          "type": "array"
+        },
+        "in_scope": {
+          "items": {
+            "type": "string"
+          },
+          "title": "In Scope",
+          "type": "array"
+        },
+        "out_of_scope": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Out Of Scope",
+          "type": "array"
+        },
+        "constraints": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "systems": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Systems",
+          "type": "array"
+        },
+        "success_measures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Success Measures",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "$ref": "#/$defs/Assumption"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "open_issues": {
+          "items": {
+            "$ref": "#/$defs/OpenIssue"
+          },
+          "title": "Open Issues",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "problem_statement",
+        "business_objectives",
+        "users"
+      ],
+      "title": "UseCaseBrief",
+      "type": "object"
+    },
+    "UserGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "description"
+      ],
+      "title": "UserGroup",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Discovery: clarifying questions, use-case brief, assumptions, open issues.",
+  "properties": {
+    "brief": {
+      "$ref": "#/$defs/UseCaseBrief"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/ClarifyingQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "brief"
+  ],
+  "title": "DiscoveryOutput",
+  "type": "object"
+}

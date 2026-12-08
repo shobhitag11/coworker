@@ -1,0 +1,26 @@
+<label>Title<input name="title" maxlength="200" value="{{ form.title or '' }}"></label>
+<label>Business purpose<textarea name="business_purpose" rows="3">{{ form.business_purpose or '' }}</textarea></label>
+<label>Data subject<input name="data_subject" maxlength="300" value="{{ form.data_subject or '' }}"></label>
+<label>Category
+  <select name="category">
+    <option value="">-- choose --</option>
+    {% for c in categories %}<option value="{{ c }}" {% if form.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+</label>
+<label>Geography<input name="geography" value="{{ form.geography or '' }}"></label>
+<div class="pair">
+  <label>From<input name="date_range_start" type="date" value="{{ form.date_range_start or '' }}"></label>
+  <label>To<input name="date_range_end" type="date" value="{{ form.date_range_end or '' }}"></label>
+</div>
+<label>Granularity<input name="granularity" value="{{ form.granularity or '' }}"></label>
+<label>Urgency
+  <select name="urgency">
+    {% for u in ["normal", "low", "high"] %}<option value="{{ u }}" {% if form.urgency == u %}selected{% endif %}>{{ u }}</option>{% endfor %}
+  </select>
+</label>
+<label>Requested format
+  <select name="requested_format">
+    <option value="">-- choose --</option>
+    {% for f in ["csv", "xlsx", "json"] %}<option value="{{ f }}" {% if form.requested_format == f %}selected{% endif %}>{{ f }}</option>{% endfor %}
+  </select>
+</label>

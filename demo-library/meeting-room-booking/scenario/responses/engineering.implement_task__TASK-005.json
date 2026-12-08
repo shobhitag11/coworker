@@ -1,0 +1,19 @@
+{
+ "summary": "Built the role-based screens.",
+ "changes": [
+  {
+   "path": "frontend/index.html",
+   "action": "create",
+   "content": {
+    "$file": "TASK-005/frontend/index.html"
+   }
+  },
+  {
+   "path": "frontend/src/App.tsx",
+   "action": "create",
+   "content": {
+    "$file": "TASK-005/frontend/src/App.tsx"
+   }
+  }
+ ]
+}

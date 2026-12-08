@@ -1,0 +1,18 @@
+{
+ "verdict": "approve_with_recommendations",
+ "summary": "The customer complaint management meets its requirements; a few hardening items remain for a shared deployment.",
+ "comments": [
+  {
+   "severity": "praise",
+   "text": "Business rules are enforced on the server and covered by tests."
+  },
+  {
+   "severity": "minor",
+   "text": "Replace the header-based demo identity before any shared use."
+  }
+ ],
+ "recommendations": [
+  "Add pagination to list endpoints before data volumes grow.",
+  "Move the demo identity to the approved identity provider."
+ ]
+}

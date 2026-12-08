@@ -1,0 +1,167 @@
+{
+ "test_plan": {
+  "key": "TP-001",
+  "scope": "Every user story of the application",
+  "strategy": "Acceptance tests drive the real API through the FastAPI TestClient against an isolated SQLite database, one scenario per acceptance criterion group.",
+  "test_levels": [
+   "api"
+  ],
+  "entry_criteria": [
+   "Build gate passed in the sandbox."
+  ],
+  "exit_criteria": [
+   "All test cases pass.",
+   "Every acceptance criterion is covered."
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "test_cases": [
+  {
+   "key": "TC-001",
+   "title": "Lists rooms with capacity",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-1"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_lists_rooms_with_capacity"
+  },
+  {
+   "key": "TC-002",
+   "title": "Availability by day shows bookings and free slots",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-2"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_availability_by_day_shows_bookings_and_free_slots"
+  },
+  {
+   "key": "TC-003",
+   "title": "Availability filters by capacity",
+   "level": "api",
+   "story_refs": [
+    "US-001"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-001-3"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_availability_filters_by_capacity"
+  },
+  {
+   "key": "TC-004",
+   "title": "Book a slot with a purpose",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-1"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_book_a_slot_with_a_purpose"
+  },
+  {
+   "key": "TC-005",
+   "title": "Double booking is prevented",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-2"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_double_booking_is_prevented"
+  },
+  {
+   "key": "TC-006",
+   "title": "Booking rules are validated",
+   "level": "api",
+   "story_refs": [
+    "US-002"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-002-3"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_booking_rules_are_validated"
+  },
+  {
+   "key": "TC-007",
+   "title": "Cancel own booking frees the slot",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-1",
+    "AC-003-2"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_cancel_own_booking_frees_the_slot"
+  },
+  {
+   "key": "TC-008",
+   "title": "Admin can cancel any booking",
+   "level": "api",
+   "story_refs": [
+    "US-003"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-003-2"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_admin_can_cancel_any_booking"
+  },
+  {
+   "key": "TC-009",
+   "title": "Admin manages rooms",
+   "level": "api",
+   "story_refs": [
+    "US-004"
+   ],
+   "acceptance_criterion_refs": [
+    "AC-004-1",
+    "AC-004-2"
+   ],
+   "test_file": "tests/acceptance/test_booking_stories.py",
+   "test_function": "test_admin_manages_rooms"
+  }
+ ],
+ "files": [
+  {
+   "path": "backend/tests/acceptance/__init__.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/__init__.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/conftest.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/conftest.py"
+   }
+  },
+  {
+   "path": "backend/tests/acceptance/test_booking_stories.py",
+   "action": "create",
+   "content": {
+    "$file": "QA/tests/acceptance/test_booking_stories.py"
+   }
+  }
+ ]
+}

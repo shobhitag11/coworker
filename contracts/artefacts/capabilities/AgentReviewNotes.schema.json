@@ -1,0 +1,69 @@
+{
+  "$defs": {
+    "ReviewComment": {
+      "additionalProperties": false,
+      "properties": {
+        "severity": {
+          "enum": [
+            "blocker",
+            "major",
+            "minor",
+            "praise"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 3,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "text"
+      ],
+      "title": "ReviewComment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A specialist's review of a work product.",
+  "properties": {
+    "verdict": {
+      "enum": [
+        "approve",
+        "approve_with_recommendations",
+        "concerns"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "summary": {
+      "minLength": 10,
+      "title": "Summary",
+      "type": "string"
+    },
+    "comments": {
+      "items": {
+        "$ref": "#/$defs/ReviewComment"
+      },
+      "title": "Comments",
+      "type": "array"
+    },
+    "recommendations": {
+      "description": "Concrete actions for later phases",
+      "items": {
+        "type": "string"
+      },
+      "title": "Recommendations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "verdict",
+    "summary"
+  ],
+  "title": "AgentReviewNotes",
+  "type": "object"
+}

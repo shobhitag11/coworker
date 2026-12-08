@@ -1,0 +1,318 @@
+{
+ "requirements": [
+  {
+   "key": "REQ-001",
+   "title": "Equipment catalogue with availability",
+   "description": "Staff see every active item with category, asset tag, description and whether it is available, on loan or overdue.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-1"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-002",
+   "title": "Search and filter equipment",
+   "description": "Staff search by name, tag or description and filter by category.",
+   "type": "functional",
+   "priority": "should",
+   "objective_refs": [
+    "OBJ-1"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-003",
+   "title": "Request a loan",
+   "description": "Staff request an item with a start date, return date and purpose; the request starts as pending and appears in their loan list.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-2"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-004",
+   "title": "Date validation and no double booking",
+   "description": "A loan cannot start in the past, end before it starts or exceed 60 days, and cannot overlap another approved loan of the same item.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-3"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-005",
+   "title": "Approve or reject requests",
+   "description": "Managers approve or reject pending requests; a reason is required to reject and a decided request cannot be decided again.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-2"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-006",
+   "title": "Overdue dashboard",
+   "description": "Managers see approved loans past their return date, oldest first, with days overdue and summary counts.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-4"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-007",
+   "title": "Mark equipment returned",
+   "description": "Managers record a return, which removes the loan from the overdue list.",
+   "type": "functional",
+   "priority": "should",
+   "objective_refs": [
+    "OBJ-4"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-001",
+   "title": "Server-side authorisation",
+   "description": "Only managers may decide, return or see all loans; the server enforces this on every call.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-002",
+   "title": "Synthetic data only",
+   "description": "The application uses synthetic demo data and connects to no production systems.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  }
+ ],
+ "epics": [
+  {
+   "key": "EPIC-001",
+   "title": "Equipment Loan Tracker",
+   "description": "Engineering teams share test equipment, laptops and tools. Loans are agreed over chat and spreadsheets, so nobody knows what is available, requests go unanswered and overdue items are discovered late.",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "REQ-007",
+    "NFR-001",
+    "NFR-002"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "key": "FEAT-001",
+   "title": "Equipment discovery",
+   "epic_ref": "EPIC-001",
+   "description": "Browse, search and see availability.",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ]
+  },
+  {
+   "key": "FEAT-002",
+   "title": "Loan requests and approvals",
+   "epic_ref": "EPIC-001",
+   "description": "Request, validate, approve and reject loans.",
+   "requirement_refs": [
+    "NFR-001",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005"
+   ]
+  },
+  {
+   "key": "FEAT-003",
+   "title": "Overdue tracking",
+   "epic_ref": "EPIC-001",
+   "description": "Dashboard of late equipment and returns.",
+   "requirement_refs": [
+    "REQ-006",
+    "REQ-007"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "key": "US-001",
+   "title": "Browse and search equipment",
+   "as_a": "staff member",
+   "i_want": "to browse and search equipment",
+   "so_that": "I can find what I need and see if it is free",
+   "feature_ref": "FEAT-001",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-002",
+   "title": "Request a loan",
+   "as_a": "staff member",
+   "i_want": "to request a loan with start and return dates",
+   "so_that": "a manager can approve it",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-003",
+    "REQ-004"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-003",
+   "title": "Approve or reject requests",
+   "as_a": "manager",
+   "i_want": "to approve or reject loan requests",
+   "so_that": "equipment is only lent with my agreement",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-005",
+    "REQ-004",
+    "NFR-001"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-004",
+   "title": "See overdue loans on a dashboard",
+   "as_a": "manager",
+   "i_want": "a dashboard of overdue loans",
+   "so_that": "I can chase equipment that should be back",
+   "feature_ref": "FEAT-003",
+   "requirement_refs": [
+    "REQ-006",
+    "REQ-007"
+   ],
+   "priority": "must"
+  }
+ ],
+ "acceptance_criteria": [
+  {
+   "key": "AC-001-1",
+   "story_ref": "US-001",
+   "statement": "Equipment is listed with category, tag and description."
+  },
+  {
+   "key": "AC-001-2",
+   "story_ref": "US-001",
+   "statement": "Equipment can be searched by name, tag or description and filtered by category."
+  },
+  {
+   "key": "AC-001-3",
+   "story_ref": "US-001",
+   "statement": "Each item shows whether it is available, on loan or overdue."
+  },
+  {
+   "key": "AC-002-1",
+   "story_ref": "US-002",
+   "statement": "A request records the item, dates and purpose."
+  },
+  {
+   "key": "AC-002-2",
+   "story_ref": "US-002",
+   "statement": "Invalid dates are rejected: in the past, return before start, longer than 60 days."
+  },
+  {
+   "key": "AC-002-3",
+   "story_ref": "US-002",
+   "statement": "A new request is pending and appears in the requester's loans."
+  },
+  {
+   "key": "AC-003-1",
+   "story_ref": "US-003",
+   "statement": "Only managers can decide a request."
+  },
+  {
+   "key": "AC-003-2",
+   "story_ref": "US-003",
+   "statement": "Rejecting a request requires a reason."
+  },
+  {
+   "key": "AC-003-3",
+   "story_ref": "US-003",
+   "statement": "An item cannot be lent twice for overlapping dates."
+  },
+  {
+   "key": "AC-003-4",
+   "story_ref": "US-003",
+   "statement": "A request that was already decided cannot be decided again."
+  },
+  {
+   "key": "AC-004-1",
+   "story_ref": "US-004",
+   "statement": "Overdue loans are listed oldest first with days overdue."
+  },
+  {
+   "key": "AC-004-2",
+   "story_ref": "US-004",
+   "statement": "Summary counts of overdue, on loan, due soon and pending are shown."
+  },
+  {
+   "key": "AC-004-3",
+   "story_ref": "US-004",
+   "statement": "Marking an item returned removes it from the overdue list."
+  }
+ ]
+}

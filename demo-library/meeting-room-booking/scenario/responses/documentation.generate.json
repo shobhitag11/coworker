@@ -1,0 +1,17 @@
+{
+ "readme_md": {
+  "$file": "DOCS/README.md"
+ },
+ "user_guide_md": {
+  "$file": "DOCS/user-guide.md"
+ },
+ "runbook_md": {
+  "$file": "DOCS/runbook.md"
+ },
+ "known_limitations": [
+  "Identity is a development-only header; replace it before shared use.",
+  "No calendar or e-mail integration.",
+  "No recurring bookings.",
+  "Opening hours are fixed at 08:00 to 18:00."
+ ]
+}

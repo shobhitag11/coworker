@@ -1,0 +1,1 @@
+Build a meeting room booking system: employees see rooms and their availability by day, book a slot with a purpose, cannot double-book, can cancel their own bookings, and admins manage rooms and capacity.

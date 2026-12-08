@@ -1,0 +1,400 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^AC-\\d{3}-\\d{1,2}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "story_ref": {
+          "pattern": "^US-\\d{3}$",
+          "title": "Story Ref",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "story_ref",
+        "statement"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "EngineeringTask": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^TASK-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "scaffold",
+            "implementation",
+            "infrastructure",
+            "security",
+            "observability"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Story Refs",
+          "type": "array"
+        },
+        "acceptance_criterion_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acceptance Criterion Refs",
+          "type": "array"
+        },
+        "technical_refs": {
+          "description": "ADR or non-functional requirement keys for technical tasks (README section 6)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Technical Refs",
+          "type": "array"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "estimate_points": {
+          "maximum": 13,
+          "minimum": 1,
+          "title": "Estimate Points",
+          "type": "integer"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "milestone": {
+          "title": "Milestone",
+          "type": "string"
+        },
+        "milestone_order": {
+          "minimum": 1,
+          "title": "Milestone Order",
+          "type": "integer"
+        },
+        "scaffold_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Catalogue template id; required when kind == 'scaffold'",
+          "title": "Scaffold Template"
+        },
+        "assignee_ref": {
+          "anyOf": [
+            {
+              "pattern": "^AGT-\\d{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delivery-team agent who owns this task",
+          "title": "Assignee Ref"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "kind",
+        "estimate_points",
+        "priority",
+        "milestone",
+        "milestone_order"
+      ],
+      "title": "EngineeringTask",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^(REQ|NFR)-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "functional",
+            "non_functional"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could",
+            "wont"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "objective_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objective Refs",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "description",
+        "type",
+        "priority",
+        "source_refs"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "brief",
+            "clarification",
+            "artefact",
+            "project",
+            "standard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "description": "Document filename, artefact key, question key or standard id",
+          "title": "Ref",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "UserStory": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^US-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "as_a": {
+          "title": "As A",
+          "type": "string"
+        },
+        "i_want": {
+          "title": "I Want",
+          "type": "string"
+        },
+        "so_that": {
+          "title": "So That",
+          "type": "string"
+        },
+        "feature_ref": {
+          "pattern": "^FEAT-\\d{3}$",
+          "title": "Feature Ref",
+          "type": "string"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        },
+        "priority": {
+          "enum": [
+            "must",
+            "should",
+            "could",
+            "wont"
+          ],
+          "title": "Priority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "as_a",
+        "i_want",
+        "so_that",
+        "feature_ref",
+        "requirement_refs",
+        "priority"
+      ],
+      "title": "UserStory",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Impact analysis and work breakdown for a change request to a built application.",
+  "properties": {
+    "summary": {
+      "minLength": 10,
+      "title": "Summary",
+      "type": "string"
+    },
+    "change_type": {
+      "enum": [
+        "enhancement",
+        "defect_fix",
+        "ui_change",
+        "data_change",
+        "configuration"
+      ],
+      "title": "Change Type",
+      "type": "string"
+    },
+    "risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Risk",
+      "type": "string"
+    },
+    "impact_notes": {
+      "description": "Parts of the application affected",
+      "items": {
+        "type": "string"
+      },
+      "title": "Impact Notes",
+      "type": "array"
+    },
+    "regression_scope": {
+      "description": "What must be re-tested besides the change itself",
+      "minLength": 5,
+      "title": "Regression Scope",
+      "type": "string"
+    },
+    "requirements": {
+      "description": "New requirements only",
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "stories": {
+      "description": "New stories, or revised ones reusing their key",
+      "items": {
+        "$ref": "#/$defs/UserStory"
+      },
+      "minItems": 1,
+      "title": "Stories",
+      "type": "array"
+    },
+    "acceptance_criteria": {
+      "items": {
+        "$ref": "#/$defs/AcceptanceCriterion"
+      },
+      "minItems": 1,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/EngineeringTask"
+      },
+      "minItems": 1,
+      "title": "Tasks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "summary",
+    "change_type",
+    "risk",
+    "regression_scope",
+    "stories",
+    "acceptance_criteria",
+    "tasks"
+  ],
+  "title": "ChangeAnalysis",
+  "type": "object"
+}

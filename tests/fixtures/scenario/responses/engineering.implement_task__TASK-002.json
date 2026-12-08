@@ -1,0 +1,19 @@
+{
+  "summary": "Add the SQLAlchemy session factory and ORM models from DM-001.",
+  "changes": [
+    {
+      "path": "backend/app/database.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-002/app/database.py"
+      }
+    },
+    {
+      "path": "backend/app/models.py",
+      "action": "create",
+      "content": {
+        "$file": "TASK-002/app/models.py"
+      }
+    }
+  ]
+}

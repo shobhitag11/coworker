@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "AgentSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^AGT-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "description": "A person-like name, e.g. 'Maya Chen'",
+          "maxLength": 60,
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "description": "Job title, e.g. 'Senior Backend Engineer'",
+          "maxLength": 80,
+          "minLength": 3,
+          "title": "Role",
+          "type": "string"
+        },
+        "capability": {
+          "enum": [
+            "delivery",
+            "analysis",
+            "architecture",
+            "engineering",
+            "testing",
+            "documentation",
+            "specialist"
+          ],
+          "title": "Capability",
+          "type": "string"
+        },
+        "persona": {
+          "description": "How this person works and what they care about, 2-3 sentences",
+          "minLength": 20,
+          "title": "Persona",
+          "type": "string"
+        },
+        "responsibilities": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Responsibilities",
+          "type": "array"
+        },
+        "skills": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Skills",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "role",
+        "capability",
+        "persona",
+        "responsibilities"
+      ],
+      "title": "AgentSpec",
+      "type": "object"
+    },
+    "KickoffTicket": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "description": "Local id used for dependencies, e.g. K1",
+          "pattern": "^K\\d{1,3}$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "discovery",
+            "requirements",
+            "design",
+            "planning",
+            "build",
+            "testing",
+            "release"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "story",
+            "task"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 5,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 10,
+          "title": "Description",
+          "type": "string"
+        },
+        "approach": {
+          "description": "How the assignee will do the work, step by step",
+          "minLength": 10,
+          "title": "Approach",
+          "type": "string"
+        },
+        "definition_of_done": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Definition Of Done",
+          "type": "array"
+        },
+        "assignee": {
+          "pattern": "^AGT-\\d{3}$",
+          "title": "Assignee",
+          "type": "string"
+        },
+        "priority": {
+          "default": "medium",
+          "enum": [
+            "highest",
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ref",
+        "phase",
+        "type",
+        "title",
+        "description",
+        "approach",
+        "definition_of_done",
+        "assignee"
+      ],
+      "title": "KickoffTicket",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Delivery Lead output: the team and the kickoff backlog for every phase.",
+  "properties": {
+    "rationale": {
+      "description": "Why this team and these roles suit the use case",
+      "minLength": 20,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "agents": {
+      "items": {
+        "$ref": "#/$defs/AgentSpec"
+      },
+      "maxItems": 14,
+      "minItems": 4,
+      "title": "Agents",
+      "type": "array"
+    },
+    "tickets": {
+      "items": {
+        "$ref": "#/$defs/KickoffTicket"
+      },
+      "minItems": 5,
+      "title": "Tickets",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rationale",
+    "agents",
+    "tickets"
+  ],
+  "title": "TeamPlan",
+  "type": "object"
+}

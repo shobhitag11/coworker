@@ -1,0 +1,17 @@
+{
+ "readme_md": {
+  "$file": "DOCS/README.md"
+ },
+ "user_guide_md": {
+  "$file": "DOCS/user-guide.md"
+ },
+ "runbook_md": {
+  "$file": "DOCS/runbook.md"
+ },
+ "known_limitations": [
+  "Identity is a development-only header; replace it before shared use.",
+  "No e-mail or chat notifications are sent.",
+  "Loans are limited to 60 days.",
+  "List endpoints are not paginated."
+ ]
+}

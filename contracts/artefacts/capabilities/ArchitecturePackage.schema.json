@@ -1,0 +1,527 @@
+{
+  "$defs": {
+    "ApiEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^/",
+          "title": "Path",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "request_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Body"
+        },
+        "response": {
+          "title": "Response",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Story Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "summary",
+        "response",
+        "story_refs"
+      ],
+      "title": "ApiEndpoint",
+      "type": "object"
+    },
+    "ApiSpecification": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^API-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "base_path": {
+          "default": "/",
+          "title": "Base Path",
+          "type": "string"
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/ApiEndpoint"
+          },
+          "minItems": 1,
+          "title": "Endpoints",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "endpoints"
+      ],
+      "title": "ApiSpecification",
+      "type": "object"
+    },
+    "ArchitectureDecisionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^ADR-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "superseded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "decision": {
+          "title": "Decision",
+          "type": "string"
+        },
+        "consequences": {
+          "title": "Consequences",
+          "type": "string"
+        },
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "status",
+        "context",
+        "decision",
+        "consequences"
+      ],
+      "title": "ArchitectureDecisionRecord",
+      "type": "object"
+    },
+    "ArchitectureDocument": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^ARCH-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "overview": {
+          "title": "Overview",
+          "type": "string"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "technology_choices": {
+          "items": {
+            "$ref": "#/$defs/TechnologyChoice"
+          },
+          "minItems": 1,
+          "title": "Technology Choices",
+          "type": "array"
+        },
+        "security_design": {
+          "title": "Security Design",
+          "type": "string"
+        },
+        "deployment_view": {
+          "title": "Deployment View",
+          "type": "string"
+        },
+        "diagram_mermaid": {
+          "description": "Mermaid flowchart source of the logical architecture",
+          "title": "Diagram Mermaid",
+          "type": "string"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "overview",
+        "context",
+        "technology_choices",
+        "security_design",
+        "deployment_view",
+        "diagram_mermaid",
+        "requirement_refs"
+      ],
+      "title": "ArchitectureDocument",
+      "type": "object"
+    },
+    "ComponentSpecification": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^COMP-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "responsibility": {
+          "title": "Responsibility",
+          "type": "string"
+        },
+        "technology": {
+          "title": "Technology",
+          "type": "string"
+        },
+        "interfaces": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "responsibility",
+        "technology",
+        "requirement_refs"
+      ],
+      "title": "ComponentSpecification",
+      "type": "object"
+    },
+    "DataModel": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^DM-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/Entity"
+          },
+          "minItems": 1,
+          "title": "Entities",
+          "type": "array"
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "entities",
+        "requirement_refs"
+      ],
+      "title": "DataModel",
+      "type": "object"
+    },
+    "Entity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/EntityField"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "relationships": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Relationships",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "fields"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "EntityField": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "required",
+        "description"
+      ],
+      "title": "EntityField",
+      "type": "object"
+    },
+    "TechnologyChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "area": {
+          "title": "Area",
+          "type": "string"
+        },
+        "catalogue_id": {
+          "description": "Identifier from the approved technology catalogue",
+          "title": "Catalogue Id",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "adr_ref": {
+          "anyOf": [
+            {
+              "pattern": "^ADR-\\d{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adr Ref"
+        }
+      },
+      "required": [
+        "area",
+        "catalogue_id",
+        "rationale"
+      ],
+      "title": "TechnologyChoice",
+      "type": "object"
+    },
+    "WorkflowSpecification": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^WF-\\d{3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "states": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "States",
+          "type": "array"
+        },
+        "initial_state": {
+          "title": "Initial State",
+          "type": "string"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/WorkflowTransition"
+          },
+          "minItems": 1,
+          "title": "Transitions",
+          "type": "array"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Story Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "states",
+        "initial_state",
+        "transitions",
+        "story_refs"
+      ],
+      "title": "WorkflowSpecification",
+      "type": "object"
+    },
+    "WorkflowTransition": {
+      "additionalProperties": false,
+      "properties": {
+        "from_state": {
+          "title": "From State",
+          "type": "string"
+        },
+        "to_state": {
+          "title": "To State",
+          "type": "string"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "from_state",
+        "to_state",
+        "trigger"
+      ],
+      "title": "WorkflowTransition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Solution Architect: architecture, components, data model, API contracts, ADRs.",
+  "properties": {
+    "architecture": {
+      "$ref": "#/$defs/ArchitectureDocument"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/ComponentSpecification"
+      },
+      "minItems": 1,
+      "title": "Components",
+      "type": "array"
+    },
+    "data_model": {
+      "$ref": "#/$defs/DataModel"
+    },
+    "api_specification": {
+      "$ref": "#/$defs/ApiSpecification"
+    },
+    "workflow": {
+      "$ref": "#/$defs/WorkflowSpecification"
+    },
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/ArchitectureDecisionRecord"
+      },
+      "minItems": 1,
+      "title": "Decisions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "architecture",
+    "components",
+    "data_model",
+    "api_specification",
+    "workflow",
+    "decisions"
+  ],
+  "title": "ArchitecturePackage",
+  "type": "object"
+}

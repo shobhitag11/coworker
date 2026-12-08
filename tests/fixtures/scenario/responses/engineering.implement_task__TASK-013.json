@@ -1,0 +1,12 @@
+{
+  "summary": "Add the urgency filter to the request list endpoint.",
+  "changes": [
+    {
+      "path": "backend/app/api/requests.py",
+      "action": "update",
+      "content": {
+        "$file": "TASK-013/app/api/requests.py"
+      }
+    }
+  ]
+}

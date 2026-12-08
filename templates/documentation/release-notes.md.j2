@@ -1,0 +1,48 @@
+# Release notes - {{ project_name }} {{ version }}
+
+- Release package: {{ release_key }}
+- Commit: `{{ commit_sha }}`
+- Test execution: {{ execution.key }} - {{ execution.passed }} passed, {{ execution.failed }} failed, {{ execution.errors }} errors
+
+{% if change %}## Change request
+
+**{{ change.key }}** {{ change.title }}
+
+{{ change.description }}
+
+{% endif %}## Delivered in this increment
+
+{% for task in tasks %}
+- **{{ task.key }}** {{ task.title }}{% if task.story_refs %} (stories: {{ task.story_refs | join(", ") }}){% endif %}
+
+{% endfor %}
+
+## User stories delivered
+
+{% for story in stories %}
+- **{{ story.key }}** {{ story.title }}
+{% endfor %}
+
+## Planned for later increments
+
+{% for task in deferred %}
+- {{ task.key }} {{ task.title }} ({{ task.milestone }})
+{% else %}
+- None
+{% endfor %}
+
+## Known limitations
+
+{% for item in known_limitations %}
+- {{ item }}
+{% else %}
+- None recorded
+{% endfor %}
+
+## Approvals
+
+| Gate | Decision | By | At |
+|---|---|---|---|
+{% for approval in approvals %}
+| {{ approval.gate }} | {{ approval.status }} | {{ approval.decided_by }} | {{ approval.decided_at }} |
+{% endfor %}

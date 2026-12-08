@@ -1,0 +1,81 @@
+# Architecture - {{ doc.title }}
+
+## Overview
+
+{{ doc.overview }}
+
+## Context
+
+{{ doc.context }}
+
+## Logical architecture
+
+```mermaid
+{{ doc.diagram_mermaid }}
+```
+
+## Technology choices
+
+| Area | Catalogue id | Rationale | ADR |
+|---|---|---|---|
+{% for c in doc.technology_choices %}
+| {{ c.area }} | `{{ c.catalogue_id }}` | {{ c.rationale }} | {{ c.adr_ref or "-" }} |
+{% endfor %}
+
+## Components
+
+{% for c in components %}
+- **{{ c.key }} {{ c.name }}** ({{ c.technology }}) - {{ c.responsibility }} _Requirements: {{ c.requirement_refs | join(", ") }}_
+{% endfor %}
+
+## Data model
+
+{% for e in data_model.entities %}
+### {{ e.name }}
+
+{{ e.description }}
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+{% for f in e.fields %}
+| {{ f.name }} | {{ f.type }} | {{ "yes" if f.required else "no" }} | {{ f.description }} |
+{% endfor %}
+
+{% endfor %}
+
+## API
+
+| Method | Path | Summary | Roles | Stories |
+|---|---|---|---|---|
+{% for ep in api.endpoints %}
+| {{ ep.method }} | `{{ ep.path }}` | {{ ep.summary }} | {{ ep.roles | join(", ") }} | {{ ep.story_refs | join(", ") }} |
+{% endfor %}
+
+## Workflow - {{ workflow.name }}
+
+| From | To | Trigger | Roles |
+|---|---|---|---|
+{% for t in workflow.transitions %}
+| {{ t.from_state }} | {{ t.to_state }} | {{ t.trigger }} | {{ t.roles | join(", ") }} |
+{% endfor %}
+
+## Security design
+
+{{ doc.security_design }}
+
+## Deployment view
+
+{{ doc.deployment_view }}
+
+## Architecture decisions
+
+{% for d in decisions %}
+### {{ d.key }} - {{ d.title }} ({{ d.status }})
+
+**Context.** {{ d.context }}
+
+**Decision.** {{ d.decision }}
+
+**Consequences.** {{ d.consequences }}
+
+{% endfor %}

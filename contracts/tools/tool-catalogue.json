@@ -1,0 +1,22 @@
+{
+  "tools": [
+    "git.init_repository",
+    "git.checkout_branch",
+    "git.commit",
+    "git.merge",
+    "git.archive",
+    "sandbox.run",
+    "scan.secrets",
+    "scan.dependencies",
+    "template.scaffold"
+  ],
+  "sandbox_steps": [
+    "build",
+    "backend_build",
+    "frontend_build",
+    "test",
+    "lint",
+    "sast",
+    "openapi"
+  ]
+}

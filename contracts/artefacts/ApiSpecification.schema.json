@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "ApiEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^/",
+          "title": "Path",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "request_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Body"
+        },
+        "response": {
+          "title": "Response",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Roles",
+          "type": "array"
+        },
+        "story_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Story Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "summary",
+        "response",
+        "story_refs"
+      ],
+      "title": "ApiEndpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^API-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "base_path": {
+      "default": "/",
+      "title": "Base Path",
+      "type": "string"
+    },
+    "endpoints": {
+      "items": {
+        "$ref": "#/$defs/ApiEndpoint"
+      },
+      "minItems": 1,
+      "title": "Endpoints",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "endpoints"
+  ],
+  "title": "ApiSpecification",
+  "type": "object"
+}

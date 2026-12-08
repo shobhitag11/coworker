@@ -1,0 +1,70 @@
+# Product requirements - {{ project.name }}
+
+> Assembled by the EY Digital Co-worker from the current requirement artefacts.
+> Status values: GENERATED, VALIDATED, APPROVED, RELEASED.
+
+## 1. Problem
+
+{{ brief.problem_statement }}
+
+## 2. Business objectives
+
+{% for o in brief.business_objectives %}
+- **{{ o.id }}** {{ o.statement }}
+{% endfor %}
+
+## 3. Users
+
+{% for u in brief.users %}
+- **{{ u.role }}** - {{ u.description }}
+{% endfor %}
+
+## 4. Scope
+
+**In scope**
+{% for s in brief.in_scope %}
+- {{ s }}
+{% endfor %}
+
+**Out of scope**
+{% for s in brief.out_of_scope %}
+- {{ s }}
+{% endfor %}
+
+## 5. Requirements
+
+| Key | Title | Type | Priority | Objectives | Status |
+|---|---|---|---|---|---|
+{% for r in requirements %}
+| {{ r.content.key }} | {{ r.content.title }} | {{ r.content.type }} | {{ r.content.priority }} | {{ r.content.objective_refs | join(", ") }} | {{ r.status }} |
+{% endfor %}
+
+## 6. EPICs, features and stories
+
+{% for e in epics %}
+### {{ e.content.key }} - {{ e.content.title }}
+
+{{ e.content.description }}
+
+{% for f in features if f.content.epic_ref == e.content.key %}
+#### {{ f.content.key }} - {{ f.content.title }}
+
+{% for s in stories if s.content.feature_ref == f.content.key %}
+- **{{ s.content.key }}** As a {{ s.content.as_a }}, I want {{ s.content.i_want }} so that {{ s.content.so_that }}. _({{ s.status }})_
+{% for a in criteria if a.content.story_ref == s.content.key %}
+  - {{ a.content.key }}: {{ a.content.statement }}
+{% endfor %}
+{% endfor %}
+
+{% endfor %}
+{% endfor %}
+
+## 7. Assumptions and open issues
+
+{% for a in brief.assumptions %}
+- **{{ a.id }}** {{ a.statement }}
+{% endfor %}
+{% for i in brief.open_issues %}
+- **{{ i.id }}** {{ i.description }}{% if i.blocking %} _(blocking)_{% endif %}
+
+{% endfor %}

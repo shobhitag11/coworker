@@ -1,0 +1,178 @@
+{
+  "brief": {
+    "key": "BRIEF-001",
+    "title": "Data Request Management",
+    "problem_statement": "An energy and utilities organisation receives data requests from internal business teams and other authorised stakeholders. Handling a request involves manual intake, clarification, classification, identifying data owners, access checks, approvals, data retrieval, validation, response preparation and audit logging. Requests arrive by e-mail and spreadsheet, are often incomplete, and are routed by hand.",
+    "business_objectives": [
+      {
+        "id": "OBJ-1",
+        "statement": "Provide a consistent, validated intake for data requests."
+      },
+      {
+        "id": "OBJ-2",
+        "statement": "Route complete requests to the configured data owner without manual triage."
+      },
+      {
+        "id": "OBJ-3",
+        "statement": "Keep access and release controlled through recorded human approval."
+      },
+      {
+        "id": "OBJ-4",
+        "statement": "Retain an auditable history of actions and decisions."
+      },
+      {
+        "id": "OBJ-5",
+        "statement": "Give managers visibility of request volume, ageing, status and turnaround."
+      }
+    ],
+    "users": [
+      {
+        "role": "Requester",
+        "description": "Submits a data request and tracks its status."
+      },
+      {
+        "role": "Data owner",
+        "description": "Reviews assigned requests and fulfils approved requests."
+      },
+      {
+        "role": "Approver",
+        "description": "Approves, rejects, or requests changes to access or release."
+      },
+      {
+        "role": "Administrator",
+        "description": "Manages request categories, routing rules, owner directory and reference data."
+      },
+      {
+        "role": "Auditor",
+        "description": "Reviews status history, decisions, and evidence."
+      },
+      {
+        "role": "Manager",
+        "description": "Read-only role that monitors the dashboard (Q-006)."
+      }
+    ],
+    "in_scope": [
+      "Request submission and attachment upload.",
+      "AI-assisted extraction, classification, and clarification.",
+      "Configurable request categories and owner routing.",
+      "Request status lifecycle and task assignment.",
+      "Role-based review and approval screens.",
+      "Sample-data attachment and response preparation.",
+      "Notifications within the application.",
+      "Request history and audit events.",
+      "Dashboard for request volume, ageing, status, and turnaround.",
+      "Synthetic or explicitly approved sample data only."
+    ],
+    "out_of_scope": [
+      "Direct connection to production utility data platforms.",
+      "Autonomous release of sensitive data.",
+      "Complex enterprise identity federation beyond the approved development setup.",
+      "Automatic integration with every operating company's workflow tools.",
+      "Production-grade SLA commitments."
+    ],
+    "constraints": [
+      "Synthetic or explicitly approved sample data only.",
+      "No direct connection to production utility data platforms.",
+      "Sensitive data is never released autonomously; release requires a human approver.",
+      "Enterprise identity federation is out of scope for the pilot.",
+      "Only the approver role may decide; data owners cannot approve (Q-002).",
+      "Decisions are final in the first release (Q-003)."
+    ],
+    "systems": [
+      "No platform integration; data owners attach permitted synthetic files manually (Q-004)."
+    ],
+    "success_measures": [
+      "Time from request submission to triage.",
+      "Percentage of requests returned for clarification.",
+      "Approval cycle time."
+    ],
+    "assumptions": [
+      {
+        "id": "ASM-1",
+        "statement": "Requests are submitted through a web form instead of e-mail.",
+        "source_refs": [
+          {
+            "kind": "project",
+            "ref": "desired_outcome"
+          }
+        ]
+      },
+      {
+        "id": "ASM-2",
+        "statement": "The owner of a request is determined by its category.",
+        "source_refs": [
+          {
+            "kind": "document",
+            "ref": "routing-rules.csv#chunk-0"
+          }
+        ]
+      },
+      {
+        "id": "ASM-3",
+        "statement": "The required intake fields are those marked required on the sample request form.",
+        "source_refs": [
+          {
+            "kind": "document",
+            "ref": "sample-request-form.md#chunk-0"
+          }
+        ]
+      },
+      {
+        "id": "ASM-4",
+        "statement": "Categories are consumption, network-assets, outages and customer-service; unmatched requests go to an administrator queue.",
+        "source_refs": [
+          {
+            "kind": "clarification",
+            "ref": "Q-001"
+          }
+        ]
+      },
+      {
+        "id": "ASM-5",
+        "statement": "Fulfilment packages are csv, xlsx or json files of at most 10 MB.",
+        "source_refs": [
+          {
+            "kind": "clarification",
+            "ref": "Q-005"
+          }
+        ]
+      }
+    ],
+    "open_issues": [],
+    "source_refs": [
+      {
+        "kind": "project",
+        "ref": "problem_statement"
+      },
+      {
+        "kind": "document",
+        "ref": "business-brief.md#chunk-0"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-001"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-002"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-003"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-004"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-005"
+      },
+      {
+        "kind": "clarification",
+        "ref": "Q-006"
+      }
+    ]
+  },
+  "questions": []
+}

@@ -1,0 +1,26 @@
+{
+ "summary": "Added the database session, ORM models and aged demo complaints.",
+ "changes": [
+  {
+   "path": "backend/app/db.py",
+   "action": "create",
+   "content": {
+    "$file": "TASK-002/backend/app/db.py"
+   }
+  },
+  {
+   "path": "backend/app/models.py",
+   "action": "create",
+   "content": {
+    "$file": "TASK-002/backend/app/models.py"
+   }
+  },
+  {
+   "path": "backend/app/seed.py",
+   "action": "create",
+   "content": {
+    "$file": "TASK-002/backend/app/seed.py"
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^EPIC-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "requirement_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Requirement Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "title",
+    "description",
+    "requirement_refs"
+  ],
+  "title": "Epic",
+  "type": "object"
+}

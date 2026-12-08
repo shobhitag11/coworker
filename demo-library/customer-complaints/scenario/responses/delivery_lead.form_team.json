@@ -1,0 +1,303 @@
+{
+ "rationale": "A compact team with a customer-operations specialist to check routing and escalation rules.",
+ "agents": [
+  {
+   "key": "AGT-001",
+   "name": "Isabel Moreno",
+   "role": "Delivery Lead",
+   "capability": "delivery",
+   "persona": "Steady lead who keeps the team focused on what customers feel.",
+   "responsibilities": [
+    "Plan the delivery",
+    "Track progress",
+    "Sign off the release"
+   ],
+   "skills": [
+    "delivery planning",
+    "stakeholder management"
+   ]
+  },
+  {
+   "key": "AGT-002",
+   "name": "Kwame Asante",
+   "role": "Business Analyst",
+   "capability": "analysis",
+   "persona": "Thoughtful analyst who listens for the unstated rule.",
+   "responsibilities": [
+    "Clarify scope and users",
+    "Write requirements and stories",
+    "Define acceptance criteria"
+   ],
+   "skills": [
+    "requirements",
+    "service operations"
+   ]
+  },
+  {
+   "key": "AGT-003",
+   "name": "Hannah Schmidt",
+   "role": "Solution Architect",
+   "capability": "architecture",
+   "persona": "Methodical architect who documents every decision.",
+   "responsibilities": [
+    "Choose approved technology",
+    "Design components and data model",
+    "Record decisions"
+   ],
+   "skills": [
+    "API design",
+    "workflow modelling"
+   ]
+  },
+  {
+   "key": "AGT-004",
+   "name": "Ravi Shankar",
+   "role": "Backend Engineer",
+   "capability": "engineering",
+   "persona": "Rigorous engineer who treats every state change as a rule to test.",
+   "responsibilities": [
+    "Implement the API and rules",
+    "Seed demo data",
+    "Fix defects"
+   ],
+   "skills": [
+    "Python",
+    "FastAPI",
+    "SQLAlchemy"
+   ]
+  },
+  {
+   "key": "AGT-005",
+   "name": "Elena Petrova",
+   "role": "Frontend Engineer",
+   "capability": "engineering",
+   "persona": "Design-minded engineer who makes busy queues easy to scan.",
+   "responsibilities": [
+    "Build the React screens",
+    "Keep the UI consistent",
+    "Handle errors gracefully"
+   ],
+   "skills": [
+    "React",
+    "TypeScript",
+    "CSS"
+   ]
+  },
+  {
+   "key": "AGT-006",
+   "name": "Marcus Webb",
+   "role": "QA Lead",
+   "capability": "testing",
+   "persona": "Methodical tester who checks every role boundary twice.",
+   "responsibilities": [
+    "Write acceptance tests",
+    "Verify end to end",
+    "Report defects"
+   ],
+   "skills": [
+    "pytest",
+    "exploratory testing"
+   ]
+  },
+  {
+   "key": "AGT-007",
+   "name": "Priya Raman",
+   "role": "Customer Operations Specialist",
+   "capability": "specialist",
+   "persona": "Seasoned contact-centre lead who knows how complaints escalate.",
+   "responsibilities": [
+    "Review routing and escalation rules"
+   ],
+   "skills": [
+    "contact centre",
+    "service levels"
+   ]
+  }
+ ],
+ "tickets": [
+  {
+   "ref": "K1",
+   "phase": "discovery",
+   "type": "story",
+   "title": "Confirm scope, roles and assumptions for the customer complaint management",
+   "description": "Capture who uses the application, what is in and out of scope, and the assumptions made.",
+   "approach": "Read the brief, list the user roles and record explicit assumptions.",
+   "definition_of_done": [
+    "Use-case brief with objectives and users",
+    "Assumptions have sources"
+   ],
+   "assignee": "AGT-002",
+   "priority": "high",
+   "depends_on": []
+  },
+  {
+   "ref": "K2",
+   "phase": "requirements",
+   "type": "story",
+   "title": "Write requirements, stories and acceptance criteria",
+   "description": "Turn the brief into traceable requirements, user stories and testable acceptance criteria.",
+   "approach": "Derive requirements from objectives; give every story acceptance criteria.",
+   "definition_of_done": [
+    "Requirements traced to objectives",
+    "Every story has acceptance criteria"
+   ],
+   "assignee": "AGT-002",
+   "priority": "high",
+   "depends_on": [
+    "K1"
+   ]
+  },
+  {
+   "ref": "K3",
+   "phase": "requirements",
+   "type": "task",
+   "title": "Review complaint handling rules",
+   "description": "Check that the complaint handling rules in the requirements are complete and unambiguous.",
+   "approach": "Compare each rule with its acceptance criteria and note gaps.",
+   "definition_of_done": [
+    "Rules reviewed",
+    "Gaps recorded"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K2"
+   ]
+  },
+  {
+   "ref": "K4",
+   "phase": "design",
+   "type": "story",
+   "title": "Design the architecture, data model and API",
+   "description": "Choose approved technology, define components, data model, API and workflow.",
+   "approach": "Allocate every must requirement to a component and record decisions as ADRs.",
+   "definition_of_done": [
+    "Architecture package approved",
+    "Every must requirement allocated"
+   ],
+   "assignee": "AGT-003",
+   "priority": "high",
+   "depends_on": [
+    "K2"
+   ]
+  },
+  {
+   "ref": "K5",
+   "phase": "design",
+   "type": "task",
+   "title": "Review data model for complaint handling",
+   "description": "Check the entities and fields support the rules and reporting the application needs.",
+   "approach": "Walk each story through the data model.",
+   "definition_of_done": [
+    "Data model reviewed"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K4"
+   ]
+  },
+  {
+   "ref": "K6",
+   "phase": "planning",
+   "type": "story",
+   "title": "Plan the delivery",
+   "description": "Break the design into traceable implementation tasks and order them.",
+   "approach": "One scaffold task, then foundation, rules, UI shell and screens.",
+   "definition_of_done": [
+    "Every story has a task",
+    "Dependencies acyclic"
+   ],
+   "assignee": "AGT-001",
+   "priority": "high",
+   "depends_on": [
+    "K4"
+   ]
+  },
+  {
+   "ref": "K7",
+   "phase": "build",
+   "type": "story",
+   "title": "Build the backend",
+   "description": "Implement models, seed data, API and business rules.",
+   "approach": "Models and seed first, then endpoints and rule checks.",
+   "definition_of_done": [
+    "Backend builds",
+    "Rules enforced on the server"
+   ],
+   "assignee": "AGT-004",
+   "priority": "high",
+   "depends_on": [
+    "K6"
+   ]
+  },
+  {
+   "ref": "K8",
+   "phase": "build",
+   "type": "story",
+   "title": "Build the web UI",
+   "description": "Implement the React screens for every role.",
+   "approach": "Shared client and styles first, then each screen.",
+   "definition_of_done": [
+    "Frontend builds",
+    "Every story reachable in the UI"
+   ],
+   "assignee": "AGT-005",
+   "priority": "high",
+   "depends_on": [
+    "K6"
+   ]
+  },
+  {
+   "ref": "K9",
+   "phase": "build",
+   "type": "task",
+   "title": "Check complaint handling behaviour in the build",
+   "description": "Spot-check the implemented behaviour against the rules.",
+   "approach": "Exercise the main journeys.",
+   "definition_of_done": [
+    "Behaviour matches the rules"
+   ],
+   "assignee": "AGT-007",
+   "priority": "medium",
+   "depends_on": [
+    "K7"
+   ]
+  },
+  {
+   "ref": "K10",
+   "phase": "testing",
+   "type": "story",
+   "title": "Verify acceptance criteria and run the application end to end",
+   "description": "Run the acceptance tests and the end-to-end verification against the running application.",
+   "approach": "Tests first, then drive every journey through the running app.",
+   "definition_of_done": [
+    "All acceptance tests pass",
+    "End-to-end verification passes"
+   ],
+   "assignee": "AGT-006",
+   "priority": "high",
+   "depends_on": [
+    "K7",
+    "K8"
+   ]
+  },
+  {
+   "ref": "K11",
+   "phase": "release",
+   "type": "task",
+   "title": "Prepare and sign off the release",
+   "description": "Assemble the release package, documentation and runbook.",
+   "approach": "Confirm gates, then package.",
+   "definition_of_done": [
+    "Release package built",
+    "Runbook present"
+   ],
+   "assignee": "AGT-001",
+   "priority": "high",
+   "depends_on": [
+    "K10"
+   ]
+  }
+ ]
+}

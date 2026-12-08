@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EY Digital Co-worker - how a build works</title>
+<style>
+  :root { --grey:#2e2e38; --ink:#1a1a24; --muted:#6b6b7b; --line:#d9d9e0; --bg:#f5f5f7; --yellow:#ffe600;
+          --blue:#2d6cdf; --green:#1a7f4b; --red:#c0392b; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { background:var(--grey); color:#fff; padding:34px 40px 30px; border-bottom:6px solid var(--yellow); }
+  header h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.01em; }
+  header p { margin:0; color:#c9c9d3; max-width:780px; }
+  main { max-width:1180px; margin:0 auto; padding:30px 28px 70px; }
+  h2 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:38px 0 14px; }
+  h2 span { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--grey);
+            color:var(--yellow); font-size:12px; margin-right:8px; letter-spacing:0; }
+  .row { display:flex; align-items:stretch; gap:0; flex-wrap:wrap; }
+  .node { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; flex:1 1 150px;
+          min-width:150px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .node b { display:block; font-size:15px; }
+  .node small { color:var(--muted); display:block; margin-top:3px; }
+  .node.dark { background:var(--grey); color:#fff; border-color:var(--grey); }
+  .node.dark small { color:#c9c9d3; }
+  .node.yellow { background:var(--yellow); border-color:var(--yellow); }
+  .node.yellow small { color:#4a4a00; }
+  .arrow { align-self:center; width:34px; text-align:center; color:var(--muted); font-size:22px; flex:0 0 34px; }
+  .pipeline { display:grid; grid-template-columns:repeat(9,1fr); gap:10px; counter-reset:step; }
+  .stage { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 12px 12px; position:relative;
+           text-align:center; }
+  .stage::before { counter-increment:step; content:counter(step); position:absolute; top:-11px; left:50%;
+                   transform:translateX(-50%); background:var(--grey); color:var(--yellow); width:22px; height:22px;
+                   border-radius:50%; font-size:12px; display:grid; place-items:center; font-weight:700; }
+  .stage b { display:block; font-size:13.5px; margin-top:4px; }
+  .stage small { color:var(--muted); font-size:12px; display:block; margin-top:4px; line-height:1.35; }
+  .stage .who { display:inline-block; margin-top:8px; font-size:11px; padding:2px 8px; border-radius:99px; background:#eef2ff;
+                color:var(--blue); font-weight:600; }
+  .stage.gate { border-color:var(--yellow); box-shadow:inset 0 -4px 0 var(--yellow); }
+  .gates { display:grid; grid-template-columns:repeat(9,1fr); gap:10px; margin-top:6px; }
+  .gates div { text-align:center; font-size:11px; color:var(--muted); min-height:34px; }
+  .gates .g { color:var(--ink); font-weight:600; }
+  .gates .g::before { content:"◆ "; color:#d4b800; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+  .panel h3 { margin:0 0 4px; font-size:16px; }
+  .panel p { margin:4px 0 10px; color:var(--muted); }
+  .panel ul { margin:8px 0 0; padding-left:18px; }
+  .panel li { margin:3px 0; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+  .pill.live { background:#e8edff; color:var(--blue); }
+  .pill.rec { background:#fff7b8; color:#6b5d00; }
+  .pill.real { background:#e3f6ec; color:var(--green); }
+  .branch { display:grid; grid-template-columns:1fr 70px 1fr; align-items:center; gap:0; }
+  .branch .mid { text-align:center; color:var(--muted); font-size:12px; font-weight:700; }
+  .checks { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  .check { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--green); border-radius:12px;
+           padding:12px; font-size:13px; }
+  .check b { display:block; margin-bottom:3px; }
+  .check small { color:var(--muted); }
+  .loop { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .loop .node { flex:1 1 140px; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:30px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  @media (max-width:980px) { .pipeline,.gates,.checks { grid-template-columns:repeat(3,1fr); } .two,.branch { grid-template-columns:1fr; }
+    .gates { display:none; } .arrow { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>How a build works</h1>
+  <p>You describe an application. A team of AI personas turns it into requirements, a design, a plan, working code, tests,
+     documentation and a release you can run and download. Every step is recorded as a ticket, an event or an artefact you can open.</p>
+</header>
+<main>
+
+  <h2><span>1</span>From your browser to the worker</h2>
+  <div class="row">
+    <div class="node yellow"><b>You</b><small>Type a use case, press <i>Build it</i></small></div><div class="arrow">→</div>
+    <div class="node dark"><b>Web UI</b><small>Next.js. Board, Team, Code, Tests, Releases</small></div><div class="arrow">→</div>
+    <div class="node dark"><b>API</b><small>FastAPI. Creates the project, checks roles</small></div><div class="arrow">→</div>
+    <div class="node"><b>Job queue</b><small>A row in the database. SQLite, no Docker</small></div><div class="arrow">→</div>
+    <div class="node dark"><b>Worker</b><small>Runs one job at a time and chains the next</small></div>
+  </div>
+
+  <h2><span>2</span>The pipeline, stage by stage</h2>
+  <div class="pipeline">
+    <div class="stage"><b>Team</b><small>Delivery Lead picks the personas and writes the kickoff tickets</small><span class="who">Delivery Lead</span></div>
+    <div class="stage"><b>Discovery</b><small>Brief: problem, users, scope, assumptions</small><span class="who">Business Analyst</span></div>
+    <div class="stage gate"><b>Requirements</b><small>Requirements, stories and acceptance criteria</small><span class="who">Business Analyst</span></div>
+    <div class="stage gate"><b>Architecture</b><small>Components, data model, API, decisions</small><span class="who">Architect</span></div>
+    <div class="stage gate"><b>Plan</b><small>Traceable tasks, one ticket each</small><span class="who">Planner</span></div>
+    <div class="stage"><b>Build</b><small>Engineers write code task by task and commit</small><span class="who">Engineers</span></div>
+    <div class="stage gate"><b>Test</b><small>Quality gates and end-to-end verification</small><span class="who">QA Lead</span></div>
+    <div class="stage"><b>Document</b><small>README, user guide, runbook</small><span class="who">Writer</span></div>
+    <div class="stage gate"><b>Release</b><small>Package, preview, download</small><span class="who">Release Owner</span></div>
+  </div>
+  <div class="gates">
+    <div></div><div></div><div class="g">Approve</div><div class="g">Approve</div><div class="g">Approve</div><div></div><div class="g">Approve code</div><div></div><div class="g">Approve release</div>
+  </div>
+  <p style="color:var(--muted);margin:12px 2px 0">
+    <b>Autonomous</b> projects approve each gate automatically when its checks pass. <b>Supervised</b> projects wait for a person at every ◆.
+  </p>
+
+  <h2><span>3</span>Where the agents' answers come from</h2>
+  <div class="panel">
+    <div class="branch">
+      <div class="node yellow"><b>Is the use case one of the three samples?</b><small>Equipment loans, customer complaints, meeting rooms</small></div>
+      <div class="mid">yes ↗<br>no ↘</div>
+      <div>
+        <div class="node" style="margin-bottom:10px"><span class="pill rec">PRE-BUILT ACCELERATOR</span>
+          <small>A recorded build is replayed at human pace: the same personas, tickets and files appear step by step.</small></div>
+        <div class="node"><span class="pill live">BUILT FROM SCRATCH</span>
+          <small>The configured OpenAI model writes every artefact and every line of code live.</small></div>
+      </div>
+    </div>
+    <p style="margin-top:14px">Either way the same pipeline runs afterwards. <span class="pill real">REAL</span> means it is not recorded:
+       scaffolding, git commits, the build, pytest, ruff, bandit, the end-to-end checks against the running app and the preview.</p>
+  </div>
+
+  <h2><span>4</span>What "tested" means</h2>
+  <div class="checks">
+    <div class="check"><b>Build</b><small>Backend imports; frontend type-checks and builds.</small></div>
+    <div class="check"><b>Acceptance tests</b><small>pytest, one or more per acceptance criterion.</small></div>
+    <div class="check"><b>Static analysis</b><small>ruff for style and bugs.</small></div>
+    <div class="check"><b>Security</b><small>bandit, secret scan, pinned dependencies.</small></div>
+    <div class="check"><b>End-to-end</b><small>The app is started; the verifier uses it like a person.</small></div>
+    <div class="check"><b>Preview</b><small>The running app is kept so you can open it.</small></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>End-to-end verification</h3>
+    <p>Two layers. Any failure goes back to an engineer together with what was already tried, and everything runs again, until it passes or no further progress is possible. Nothing is released while checks fail.</p>
+    <ul>
+      <li><b>Platform checks</b> (no AI): the backend answers <code>/api/health</code>, the page has an app root, every script and stylesheet loads.</li>
+      <li><b>Verifier agent</b>: walks through every user story over HTTP, including the negative cases (wrong role, invalid input, double booking), and reports each journey with evidence.</li>
+    </ul>
+  </div>
+
+  <h2><span>5</span>The rework loop: fix until it works</h2>
+  <div class="loop">
+    <div class="node dark"><b>Build + tests + scans</b><small>Acceptance tests, ruff, bandit</small></div><div class="arrow">→</div>
+    <div class="node dark"><b>Run the app</b><small>Verifier uses every story</small></div><div class="arrow">→</div>
+    <div class="node yellow"><b>All passing?</b><small>Yes: release gate</small></div><div class="arrow">→</div>
+    <div class="node"><b>Engineer fixes</b><small>Gets the evidence and what was already tried</small></div><div class="arrow">↺</div>
+  </div>
+  <div class="loop" style="margin-top:14px">
+    <div class="node"><b>Recall</b><small>Similar past fixes are shown to the engineer</small></div><div class="arrow">→</div>
+    <div class="node yellow"><b>Fix verified</b><small>Problem gone in the next round</small></div><div class="arrow">→</div>
+    <div class="node dark"><b>Learn</b><small>Symptom, fix and failed attempts saved to team memory</small></div>
+  </div>
+  <p style="color:var(--muted);margin:10px 2px 0">If the same failure survives several rounds the approach changes, then the loop stops and the project is <b>Blocked</b> with the evidence. The limits are settings.</p>
+
+  <h2><span>6</span>After release: changes and bug fixes</h2>
+  <div class="loop">
+    <div class="node yellow"><b>Change ticket</b><small>New feature, bug fix or code improvement</small></div><div class="arrow">→</div>
+    <div class="node"><b>Impact analysis</b><small>Which requirements, stories and tasks change</small></div><div class="arrow">→</div>
+    <div class="node"><b>Build increment</b><small>New branch, new tasks, new commits</small></div><div class="arrow">→</div>
+    <div class="node"><b>Regression + E2E</b><small>All earlier tests still run</small></div><div class="arrow">→</div>
+    <div class="node dark"><b>New version</b><small>Tagged v0.N.0, with a diff against the last one</small></div>
+  </div>
+
+  <h2><span>7</span>When can I download?</h2>
+  <div class="panel">
+    The <b>Download</b> button turns on only when the release is approved, every test passes, every quality gate passes,
+    there is no open defect and the end-to-end verification passed. Otherwise the Releases tab says which condition is missing.
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--yellow)"></i>Starting point / decision</span>
+    <span><i style="background:var(--grey)"></i>Platform component</span>
+    <span><i style="background:#fff;border:1px solid var(--line)"></i>Step</span>
+    <span>◆ Approval gate</span>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,497 @@
+{
+ "architecture": {
+  "key": "ARCH-001",
+  "title": "Meeting Room Booking",
+  "overview": "One FastAPI service exposes a JSON API under /api and serves the built React app. Booking rules live in the API layer; SQLAlchemy persists rooms and bookings.",
+  "context": "Used by employees and administrators. No external systems are integrated.",
+  "technology_choices": [
+   {
+    "area": "language",
+    "catalogue_id": "python-3.11",
+    "rationale": "Runtime of the approved sandbox."
+   },
+   {
+    "area": "backend-framework",
+    "catalogue_id": "fastapi",
+    "rationale": "JSON API and static hosting of the UI in one service.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "language-frontend",
+    "catalogue_id": "typescript",
+    "rationale": "Typed frontend code.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend",
+    "catalogue_id": "react",
+    "rationale": "Single-page UI served by the backend.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "frontend-build",
+    "catalogue_id": "vite",
+    "rationale": "Frontend build in the sandbox.",
+    "adr_ref": "ADR-001"
+   },
+   {
+    "area": "data-access",
+    "catalogue_id": "sqlalchemy-2",
+    "rationale": "ORM; portable between SQLite and PostgreSQL.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-development",
+    "catalogue_id": "sqlite",
+    "rationale": "Isolated database per test and per preview.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "database-production",
+    "catalogue_id": "postgresql",
+    "rationale": "Target database for shared environments.",
+    "adr_ref": "ADR-002"
+   },
+   {
+    "area": "validation",
+    "catalogue_id": "pydantic-2",
+    "rationale": "Request and response validation."
+   },
+   {
+    "area": "testing",
+    "catalogue_id": "pytest",
+    "rationale": "Acceptance tests through the FastAPI TestClient."
+   },
+   {
+    "area": "static-analysis",
+    "catalogue_id": "ruff",
+    "rationale": "Lint gate."
+   },
+   {
+    "area": "security-analysis",
+    "catalogue_id": "bandit",
+    "rationale": "SAST gate."
+   },
+   {
+    "area": "packaging",
+    "catalogue_id": "local-launcher",
+    "rationale": "One-click launcher scripts."
+   },
+   {
+    "area": "identity",
+    "catalogue_id": "header-demo-identity",
+    "rationale": "Federation is out of scope for this application.",
+    "adr_ref": "ADR-003"
+   }
+  ],
+  "security_design": "The server resolves the caller from X-User-Id and checks ownership or the administrator role on every protected call. Identity is a development-only mechanism to be replaced before shared use.",
+  "deployment_view": "One local process started by the one-click launcher; the SQLite file lives beside the app. Shared environments set DATABASE_URL to PostgreSQL.",
+  "diagram_mermaid": "flowchart LR\n  U[Employees and admins] --> UI[React day grid]\n  UI --> API[FastAPI /api]\n  API --> AV[Availability]\n  API --> BK[Booking rules]\n  API --> RM[Room admin]\n  AV --> DB[(SQLite)]\n  BK --> DB\n  RM --> DB",
+  "requirement_refs": [
+   "REQ-001",
+   "REQ-002",
+   "REQ-003",
+   "REQ-004",
+   "REQ-005",
+   "NFR-001",
+   "NFR-002"
+  ]
+ },
+ "components": [
+  {
+   "key": "COMP-001",
+   "name": "Availability",
+   "responsibility": "Computes bookings and free slots per room and day.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "GET /api/availability"
+   ],
+   "requirement_refs": [
+    "REQ-001"
+   ]
+  },
+  {
+   "key": "COMP-002",
+   "name": "Booking service",
+   "responsibility": "Validates bookings, refuses overlaps and handles cancellation.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "POST /api/bookings",
+    "DELETE /api/bookings/{id}"
+   ],
+   "requirement_refs": [
+    "REQ-002",
+    "REQ-003",
+    "REQ-004"
+   ]
+  },
+  {
+   "key": "COMP-003",
+   "name": "Room administration",
+   "responsibility": "Adds, edits and retires rooms.",
+   "technology": "FastAPI + SQLAlchemy",
+   "interfaces": [
+    "POST /api/rooms",
+    "PUT /api/rooms/{id}"
+   ],
+   "requirement_refs": [
+    "REQ-005"
+   ]
+  },
+  {
+   "key": "COMP-004",
+   "name": "Access control",
+   "responsibility": "Resolves the caller and enforces the administrator role.",
+   "technology": "FastAPI dependencies",
+   "interfaces": [
+    "X-User-Id"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "COMP-005",
+   "name": "Persistence and demo data",
+   "responsibility": "ORM models, schema creation and seed data.",
+   "technology": "SQLAlchemy 2",
+   "interfaces": [
+    "models",
+    "seed"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "COMP-006",
+   "name": "Web UI",
+   "responsibility": "React day grid, my bookings and room administration.",
+   "technology": "React + TypeScript",
+   "interfaces": [
+    "/"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-004",
+    "REQ-005"
+   ]
+  }
+ ],
+ "data_model": {
+  "key": "DM-001",
+  "entities": [
+   {
+    "name": "User",
+    "description": "A person with a role.",
+    "fields": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "email",
+      "type": "string",
+      "required": true,
+      "description": "Unique"
+     },
+     {
+      "name": "role",
+      "type": "enum(employee,admin)",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": []
+   },
+   {
+    "name": "Room",
+    "description": "A bookable room.",
+    "fields": [
+     {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "description": "Unique"
+     },
+     {
+      "name": "capacity",
+      "type": "integer",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "floor",
+      "type": "string",
+      "required": false,
+      "description": ""
+     },
+     {
+      "name": "amenities",
+      "type": "string",
+      "required": false,
+      "description": ""
+     },
+     {
+      "name": "active",
+      "type": "boolean",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": []
+   },
+   {
+    "name": "Booking",
+    "description": "A reservation of a room for a time range.",
+    "fields": [
+     {
+      "name": "day",
+      "type": "date",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "start",
+      "type": "time",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "end",
+      "type": "time",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "purpose",
+      "type": "text",
+      "required": true,
+      "description": ""
+     },
+     {
+      "name": "status",
+      "type": "enum(confirmed,cancelled)",
+      "required": true,
+      "description": ""
+     }
+    ],
+    "relationships": [
+     "belongs to Room",
+     "belongs to User"
+    ]
+   }
+  ],
+  "requirement_refs": [
+   "REQ-002",
+   "REQ-005",
+   "NFR-002"
+  ]
+ },
+ "api_specification": {
+  "key": "API-001",
+  "base_path": "/",
+  "endpoints": [
+   {
+    "method": "GET",
+    "path": "/api/rooms",
+    "summary": "List rooms",
+    "request_body": null,
+    "response": "Room[]",
+    "roles": [
+     "employee",
+     "admin"
+    ],
+    "story_refs": [
+     "US-001"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/availability",
+    "summary": "Bookings and free slots for a day",
+    "request_body": null,
+    "response": "Day",
+    "roles": [
+     "employee",
+     "admin"
+    ],
+    "story_refs": [
+     "US-001"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/bookings",
+    "summary": "Book a slot",
+    "request_body": "NewBooking",
+    "response": "Booking",
+    "roles": [
+     "employee",
+     "admin"
+    ],
+    "story_refs": [
+     "US-002"
+    ]
+   },
+   {
+    "method": "GET",
+    "path": "/api/bookings",
+    "summary": "My upcoming bookings",
+    "request_body": null,
+    "response": "Booking[]",
+    "roles": [
+     "employee",
+     "admin"
+    ],
+    "story_refs": [
+     "US-003"
+    ]
+   },
+   {
+    "method": "DELETE",
+    "path": "/api/bookings/{id}",
+    "summary": "Cancel a booking",
+    "request_body": null,
+    "response": "Booking",
+    "roles": [
+     "employee",
+     "admin"
+    ],
+    "story_refs": [
+     "US-003"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/rooms",
+    "summary": "Add a room",
+    "request_body": "RoomBody",
+    "response": "Room",
+    "roles": [
+     "admin"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   },
+   {
+    "method": "PUT",
+    "path": "/api/rooms/{id}",
+    "summary": "Edit a room",
+    "request_body": "RoomBody",
+    "response": "Room",
+    "roles": [
+     "admin"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   },
+   {
+    "method": "POST",
+    "path": "/api/rooms/{id}/active",
+    "summary": "Retire or reactivate a room",
+    "request_body": "ActiveBody",
+    "response": "Room",
+    "roles": [
+     "admin"
+    ],
+    "story_refs": [
+     "US-004"
+    ]
+   }
+  ]
+ },
+ "workflow": {
+  "key": "WF-001",
+  "name": "Booking lifecycle",
+  "states": [
+   "confirmed",
+   "cancelled"
+  ],
+  "initial_state": "confirmed",
+  "transitions": [
+   {
+    "from_state": "confirmed",
+    "to_state": "cancelled",
+    "trigger": "owner or administrator cancels",
+    "roles": [
+     "employee",
+     "admin"
+    ]
+   }
+  ],
+  "story_refs": [
+   "US-001",
+   "US-002",
+   "US-003",
+   "US-004"
+  ]
+ },
+ "decisions": [
+  {
+   "key": "ADR-001",
+   "title": "One FastAPI service hosting a React single-page UI",
+   "status": "proposed",
+   "context": "The application needs a JSON API and an interactive UI, run as one local process.",
+   "decision": "FastAPI serves the API under /api and the built React app at /.",
+   "consequences": "One process to run, test and preview; the UI is a static build.",
+   "alternatives": [
+    "Separate API and UI services",
+    "Server-rendered pages"
+   ],
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002"
+   ]
+  },
+  {
+   "key": "ADR-002",
+   "title": "SQLAlchemy 2 over SQLite for the demo database",
+   "status": "proposed",
+   "context": "Data must persist between restarts without extra infrastructure.",
+   "decision": "Use SQLAlchemy models; SQLite for development, PostgreSQL via DATABASE_URL elsewhere.",
+   "consequences": "Zero-setup local runs; the schema is portable.",
+   "alternatives": [
+    "Raw SQL",
+    "In-memory"
+   ],
+   "requirement_refs": [
+    "NFR-002"
+   ]
+  },
+  {
+   "key": "ADR-003",
+   "title": "Development-only identity through a request header",
+   "status": "proposed",
+   "context": "The application distinguishes roles, but enterprise identity is out of scope.",
+   "decision": "The signed-in person is sent as X-User-Id; the server looks up the role on every request.",
+   "consequences": "Easy to demonstrate roles; must be replaced by the approved identity provider before any shared deployment.",
+   "alternatives": [
+    "SSO integration"
+   ],
+   "requirement_refs": [
+    "NFR-001"
+   ]
+  },
+  {
+   "key": "ADR-004",
+   "title": "Business rules enforced on the server",
+   "status": "proposed",
+   "context": "Rules such as opening hours, the 30-minute grid and no double-booking must hold regardless of the client used.",
+   "decision": "Every rule is checked in the API layer and covered by acceptance tests; the UI only reflects the server's answers.",
+   "consequences": "The rules cannot be bypassed from the browser.",
+   "alternatives": [
+    "Client-side checks"
+   ],
+   "requirement_refs": [
+    "REQ-002",
+    "REQ-003"
+   ]
+  }
+ ]
+}

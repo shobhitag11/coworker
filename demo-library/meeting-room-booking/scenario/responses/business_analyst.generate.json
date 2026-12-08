@@ -1,0 +1,257 @@
+{
+ "requirements": [
+  {
+   "key": "REQ-001",
+   "title": "Room availability by day",
+   "description": "Employees see every active room with its bookings and free slots for a chosen day, and can filter by capacity.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-1"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-002",
+   "title": "Book a slot with a purpose",
+   "description": "Employees book a room for a day and time range with a purpose, within opening hours, on 30-minute boundaries and not in the past.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-2"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-003",
+   "title": "No double-booking",
+   "description": "A booking that overlaps a confirmed booking of the same room is refused with who holds the slot; back-to-back bookings are allowed.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-2"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-004",
+   "title": "Cancel own bookings",
+   "description": "Employees cancel their own bookings, freeing the slot; administrators can cancel any booking.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-3"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "REQ-005",
+   "title": "Manage rooms and capacity",
+   "description": "Administrators add, edit and retire rooms; retiring a room with upcoming bookings requires cancelling them.",
+   "type": "functional",
+   "priority": "must",
+   "objective_refs": [
+    "OBJ-4"
+   ],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "OBJ-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-001",
+   "title": "Server-side authorisation",
+   "description": "Only administrators manage rooms and only owners or administrators cancel bookings.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  },
+  {
+   "key": "NFR-002",
+   "title": "Synthetic data only",
+   "description": "The application uses synthetic demo data and connects to no production systems.",
+   "type": "non_functional",
+   "priority": "must",
+   "objective_refs": [],
+   "source_refs": [
+    {
+     "kind": "brief",
+     "ref": "ASM-1"
+    }
+   ]
+  }
+ ],
+ "epics": [
+  {
+   "key": "EPIC-001",
+   "title": "Meeting Room Booking",
+   "description": "Employees reserve meeting rooms through shared calendars and chat. Rooms get double-booked, nobody can see what is free and room details are out of date.",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "NFR-001",
+    "NFR-002"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "key": "FEAT-001",
+   "title": "Find and book a room",
+   "epic_ref": "EPIC-001",
+   "description": "Availability, booking and double-booking prevention.",
+   "requirement_refs": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003"
+   ]
+  },
+  {
+   "key": "FEAT-002",
+   "title": "Cancellations and room administration",
+   "epic_ref": "EPIC-001",
+   "description": "Cancel bookings and manage rooms.",
+   "requirement_refs": [
+    "NFR-001",
+    "REQ-004",
+    "REQ-005"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "key": "US-001",
+   "title": "See rooms and availability by day",
+   "as_a": "employee",
+   "i_want": "to see rooms and their availability for a day",
+   "so_that": "I can pick a free room",
+   "feature_ref": "FEAT-001",
+   "requirement_refs": [
+    "REQ-001"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-002",
+   "title": "Book a slot without double-booking",
+   "as_a": "employee",
+   "i_want": "to book a slot with a purpose and never double-book",
+   "so_that": "my meeting has a room",
+   "feature_ref": "FEAT-001",
+   "requirement_refs": [
+    "REQ-002",
+    "REQ-003"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-003",
+   "title": "Cancel a booking",
+   "as_a": "employee",
+   "i_want": "to cancel my own bookings",
+   "so_that": "the room is free for others",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-004",
+    "NFR-001"
+   ],
+   "priority": "must"
+  },
+  {
+   "key": "US-004",
+   "title": "Manage rooms and capacity",
+   "as_a": "administrator",
+   "i_want": "to add, edit and retire rooms",
+   "so_that": "the room list is accurate",
+   "feature_ref": "FEAT-002",
+   "requirement_refs": [
+    "REQ-005",
+    "NFR-001"
+   ],
+   "priority": "must"
+  }
+ ],
+ "acceptance_criteria": [
+  {
+   "key": "AC-001-1",
+   "story_ref": "US-001",
+   "statement": "Active rooms are listed with capacity."
+  },
+  {
+   "key": "AC-001-2",
+   "story_ref": "US-001",
+   "statement": "For a chosen day each room shows its bookings and free 30-minute slots."
+  },
+  {
+   "key": "AC-001-3",
+   "story_ref": "US-001",
+   "statement": "Rooms can be filtered by minimum capacity."
+  },
+  {
+   "key": "AC-002-1",
+   "story_ref": "US-002",
+   "statement": "A booking records room, day, times and purpose and is confirmed."
+  },
+  {
+   "key": "AC-002-2",
+   "story_ref": "US-002",
+   "statement": "Overlapping bookings of the same room are refused; back-to-back is allowed."
+  },
+  {
+   "key": "AC-002-3",
+   "story_ref": "US-002",
+   "statement": "Invalid bookings are refused: end before start, outside opening hours, off the 30-minute grid, in the past, unknown room, empty purpose."
+  },
+  {
+   "key": "AC-003-1",
+   "story_ref": "US-003",
+   "statement": "Cancelling my own booking frees the slot."
+  },
+  {
+   "key": "AC-003-2",
+   "story_ref": "US-003",
+   "statement": "I cannot cancel someone else's booking, but an administrator can."
+  },
+  {
+   "key": "AC-004-1",
+   "story_ref": "US-004",
+   "statement": "Only administrators can add and edit rooms; duplicate names are refused."
+  },
+  {
+   "key": "AC-004-2",
+   "story_ref": "US-004",
+   "statement": "Retiring a room with upcoming bookings requires cancelling them; retired rooms are not bookable."
+  }
+ ]
+}

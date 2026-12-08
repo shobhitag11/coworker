@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^TP-\\d{3}$",
+      "title": "Key",
+      "type": "string"
+    },
+    "scope": {
+      "title": "Scope",
+      "type": "string"
+    },
+    "strategy": {
+      "title": "Strategy",
+      "type": "string"
+    },
+    "test_levels": {
+      "items": {
+        "enum": [
+          "unit",
+          "api",
+          "integration",
+          "end_to_end"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Test Levels",
+      "type": "array"
+    },
+    "entry_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Entry Criteria",
+      "type": "array"
+    },
+    "exit_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Exit Criteria",
+      "type": "array"
+    },
+    "story_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Story Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "key",
+    "scope",
+    "strategy",
+    "test_levels",
+    "story_refs"
+  ],
+  "title": "TestPlan",
+  "type": "object"
+}

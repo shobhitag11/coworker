@@ -1,0 +1,32 @@
+# Synthetic development identities (no real people). Used only when
+# COWORKER_AUTH_MODE=dev. Project roles are granted per project through the
+# Members API; "suggested_roles" are the roles each user usually holds.
+users:
+  # The one account used for demos: sign in with demo@ey.com / demo. It is a member of every project with every role.
+  - email: demo@ey.com
+    display_name: Demo User
+    password: demo
+    member_of_all_projects: true
+    suggested_roles: []
+  - email: product.owner@ey.com
+    display_name: Priya Product-Owner
+    suggested_roles: [product_owner, contributor]
+  - email: architect@ey.com
+    display_name: Alex Architect
+    suggested_roles: [architect]
+  - email: tech.lead@gds.ey.com
+    display_name: Taylor Tech-Lead
+    suggested_roles: [technical_lead]
+  - email: engineer@gds.ey.com
+    display_name: Eli Engineer
+    suggested_roles: [engineer]
+  - email: qa@gds.ey.com
+    display_name: Quinn QA
+    suggested_roles: [qa]
+  - email: release.owner@ey.com
+    display_name: Riley Release-Owner
+    suggested_roles: [release_owner]
+  - email: admin@ey.com
+    display_name: Ada Administrator
+    is_admin: true
+    suggested_roles: []

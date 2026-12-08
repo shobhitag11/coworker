@@ -6,36 +6,71 @@ model for the requirements, design, code, tests and documentation.
 
 ## Prerequisites
 
-| Tool | Version used |
-|---|---|
-| Python + uv | 3.11 |
-| Node.js / npm | 22 / 10 |
-| git | 2.x |
-| An OpenAI API key | with access to the model in `COWORKER_OPENAI_MODEL` (default `gpt-4.1`) |
+| Tool | Version | Check |
+|---|---|---|
+| Python | 3.11 or newer | `python3 --version` |
+| [uv](https://docs.astral.sh/uv/) (Python package manager) | any recent | `uv --version` (install: `pip install uv`) |
+| Node.js + npm | 22 / 10 or newer | `node --version` |
+| git | 2.x | `git --version` |
+| make | any (macOS and Linux have it) | `make --version` |
+| An OpenAI API key | Needed only for use cases of your own. The three sample use cases build without a key. | |
+
+No Docker is needed. Everything runs locally and uses about 1 GB of disk after setup.
 
 ## First run
 
 ```bash
-make setup           # uv sync + npm install (NPM_CACHE=/path to use a separate npm cache)
-make env             # .env with a generated COWORKER_JWT_SECRET
-make toolchain        # local build/test toolchain (pinned Python venv + frontend packages); no Docker
-make migrate         # creates the SQLite database var/coworker.db
+git clone https://github.com/shobhitag11/coworker.git     # private repo: sign in to GitHub when asked
+cd coworker
+
+make setup       # Python and web dependencies (uv sync + npm install)
+make env         # creates .env with a generated secret, and apps/web/.env.local
+make toolchain   # the sandbox the AI uses to build and test generated apps
+make migrate     # creates the SQLite database (var/coworker.db)
 ```
 
-Add your key to `.env` (never commit it):
+Optional: add your key to `.env` (never commit it). Without it the three sample use cases still work.
 
 ```bash
 COWORKER_OPENAI_API_KEY=sk-...
-COWORKER_OPENAI_MODEL=gpt-4.1
 ```
 
-Then run, in three terminals:
+Then start three things, each in its own terminal, from the `coworker` folder:
 
 ```bash
-make api             # http://localhost:8000  (OpenAPI at /docs)
-make worker          # executes builds in the local sandbox and starts previews
-make web             # http://localhost:3000
+make api         # backend  - http://localhost:8000  (API docs at /docs)
+make worker      # runs the builds
+make web         # website  - http://localhost:3000
 ```
+
+Open http://localhost:3000 and sign in with `demo@ey.com` / `demo`. To stop, press Ctrl+C in each terminal.
+
+### Windows
+
+`make` is not installed on Windows by default. Use WSL (Ubuntu) and follow the steps above, or run the same commands in
+PowerShell from the `coworker` folder:
+
+```powershell
+uv sync; cd apps/web; npm install; cd ../..
+copy .env.example .env; copy apps\web\.env.example apps\web\.env.local   # then put any long random text after COWORKER_JWT_SECRET= in .env
+uv run python -m coworker_execution.toolchain
+uv run alembic -c apps/api/alembic.ini upgrade head
+# three terminals:
+uv run uvicorn coworker_api.main:create_app --factory --port 8000
+uv run python -m coworker_orchestrator.worker
+cd apps/web; npm run dev
+```
+
+### If something goes wrong
+
+| Symptom | Fix |
+|---|---|
+| `npm error EACCES ... _cacache` | The global npm cache has wrong permissions. Run `make setup NPM_CACHE=$HOME/.npm-coworker`, or fix it with `sudo chown -R $(id -u):$(id -g) ~/.npm`. |
+| Port 3000 or 8000 already in use | Stop the other program, or start the web app on another port: `cd apps/web && npm run dev -- -p 3001`, and add `http://localhost:3001` to `COWORKER_CORS_ORIGINS` in `.env`. |
+| A build says the AI service is not set up | Add `COWORKER_OPENAI_API_KEY` to `.env`, then restart `make api` and `make worker`. Sample use cases do not need it. |
+| A build never starts | The worker is not running. Start `make worker`. |
+| `make toolchain` fails | It needs internet access to download Python and npm packages. Behind a proxy, set `HTTPS_PROXY` first. |
+| Start again from scratch | `make clean` deletes all local data in `var/` (projects, repositories, database). Then run `make toolchain` and `make migrate` again. |
 
 ## Who is on the project
 
@@ -69,9 +104,6 @@ version. **What changed** on that version shows the exact files and lines the AI
    **Open app** (or the embedded preview) and **Download source (.zip)**.
    Browse the generated files on the **Code** tab.
 
-Tick **Let me approve each step** to review requirements,
-architecture, plan, code and release yourself (supervised mode).
-
 If a build blocks (e.g. tests still failing after the bounded fix loop), use
 **Retry failed step** or **Revise with feedback** in the project header.
 
@@ -94,7 +126,7 @@ Environment variables prefixed `COWORKER_` (see `.env.example` and
 `services/core/coworker_core/settings.py`): `MODEL_PROVIDER` (`openai` |
 `azure_openai`), `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL`,
 `AGENT_MAX_TURNS`, `BUILD_MAX_FIX_ITERATIONS`, `QA_MAX_FIX_ITERATIONS`,
-`SANDBOX_IMAGE`, `SANDBOX_CPUS`, `SANDBOX_MEMORY`, `SANDBOX_TIMEOUT_SECONDS`,
+`SANDBOX_TIMEOUT_SECONDS`,
 `DATABASE_URL`, `JWT_SECRET`.
 
 ## Working with the team and changing a built application

@@ -1,4 +1,4 @@
-"""Alembic environment. The database URL comes from COWORKER_DATABASE_URL."""
+"""Alembic environment. The database URL is the application's own setting (env, .env, or var/coworker.db)."""
 
 from __future__ import annotations
 
@@ -8,15 +8,16 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from coworker_core.db import Base
+from coworker_core.settings import Settings
 
 config = context.config
 target_metadata = Base.metadata
 
 
 def _url() -> str:
-    url = os.environ.get("COWORKER_DATABASE_URL")
-    if not url:
-        raise RuntimeError("COWORKER_DATABASE_URL must be set to run migrations")
+    url = os.environ.get("COWORKER_DATABASE_URL") or Settings().database_url
+    if url.startswith("sqlite:///"):  # a fresh checkout has no var/ folder yet
+        os.makedirs(os.path.dirname(url.removeprefix("sqlite:///")) or ".", exist_ok=True)
     return url
 
 

@@ -21,7 +21,7 @@ env:  ## Create .env with a generated JWT secret (keeps an existing .env)
 	@test -f apps/web/.env.local || cp apps/web/.env.example apps/web/.env.local
 
 migrate:  ## Apply database migrations
-	set -a; source .env; set +a; $(PY) alembic -c apps/api/alembic.ini upgrade head
+	$(PY) alembic -c apps/api/alembic.ini upgrade head
 
 api:  ## Run the API on :8000
 	$(PY) uvicorn coworker_api.main:create_app --factory --port 8000 --reload

@@ -61,11 +61,10 @@ Optional: add `COWORKER_OPENAI_API_KEY=sk-...` on its own line to build use case
 python -m coworker_execution.toolchain
 ```
 
-**6. Create the database**
+**6. Database**
 
-```bash
-alembic -c apps/api/alembic.ini upgrade head
-```
+Nothing to do: the API and the worker create the local SQLite database and its tables the first time they start.
+(`alembic -c apps/api/alembic.ini upgrade head` does the same by hand and is only needed for PostgreSQL.)
 
 ## Run (every time)
 
@@ -92,9 +91,10 @@ If `make` and `uv` are installed you can use the shortcuts instead: `make setup 
 | `npm error EACCES ... _cacache` | The global npm cache has wrong permissions. Run `npm install --cache ~/.npm-coworker`. |
 | Port 3000 or 8000 already in use | Stop the other program, or start the website on another port: `npm run dev -- -p 3001`, and add `http://localhost:3001` to `COWORKER_CORS_ORIGINS` in `.env`. |
 | A build says the AI service is not set up | Add `COWORKER_OPENAI_API_KEY` to `.env`, then restart terminals 1 and 2. Sample use cases do not need it. |
+| `no such table: users` (or another missing table) | Update to the latest code (`git pull`) and restart terminals 1 and 2: they now create the tables themselves. On older code run `alembic -c apps/api/alembic.ini upgrade head` from the project folder, with the same `.env` as the API. |
 | A build never starts | Terminal 2 (the worker) is not running. |
 | Step 5 fails | It needs internet access to download packages. Behind a proxy, set `HTTPS_PROXY` first. |
-| Start again from scratch | Delete the `var` folder, then repeat steps 5 and 6. |
+| Start again from scratch | Delete the `var` folder, then repeat step 5 and start the API again. |
 
 ## Who is on the project
 

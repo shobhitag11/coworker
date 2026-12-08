@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from coworker_core.db import build_engine, build_session_factory
+from coworker_core.db.migrate import upgrade_database
 from coworker_core.object_store import LocalObjectStore
 from coworker_core.settings import Settings, get_settings
 from coworker_execution import build_sandbox
@@ -17,6 +18,8 @@ def build_services(settings: Settings | None = None) -> Services:
     for directory in (settings.object_store_dir, settings.repositories_dir, settings.workspaces_dir,
                       settings.previews_dir):
         directory.mkdir(parents=True, exist_ok=True)
+    if settings.database_url.startswith("sqlite"):  # a local database creates its own tables; PostgreSQL is migrated explicitly
+        upgrade_database(settings.database_url)
     engine = build_engine(settings.database_url)
     return Services(
         settings=settings,

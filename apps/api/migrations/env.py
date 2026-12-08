@@ -15,7 +15,7 @@ target_metadata = Base.metadata
 
 
 def _url() -> str:
-    url = os.environ.get("COWORKER_DATABASE_URL") or Settings().database_url
+    url = config.attributes.get("url") or os.environ.get("COWORKER_DATABASE_URL") or Settings().database_url
     if url.startswith("sqlite:///"):  # a fresh checkout has no var/ folder yet
         os.makedirs(os.path.dirname(url.removeprefix("sqlite:///")) or ".", exist_ok=True)
     return url

@@ -28,6 +28,11 @@ def test_team_is_designed_from_the_use_case_and_work_is_tracked_end_to_end(pilot
     assert [a["key"] for a in team] == [f"AGT-00{i}" for i in range(1, 8)]
     assert {a["capability"] for a in team} == {"delivery", "analysis", "architecture", "engineering", "testing",
                                                "specialist"}
+
+    # The live feed introduces every member by name, one event each, before the summary line.
+    intros = [e for e in pilot.events() if e["kind"] == "team" and "joined the team" in e["message"]]
+    assert [e["data"]["agent"] for e in intros] == [a["key"] for a in team]
+    assert all(a["name"] in e["message"] for a, e in zip(team, intros, strict=True))
     carlos = next(a for a in team if a["name"] == "Carlos Ruiz")
     assert carlos["workload"].get("DONE", 0) >= 4  # backend tasks he owns are finished
 

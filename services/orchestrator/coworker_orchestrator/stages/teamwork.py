@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from sqlalchemy import select
@@ -30,6 +31,7 @@ from .common import StageBlocked, project_dict
 A = ArtefactType
 STACK = ("FastAPI + SQLAlchemy backend and a React + TypeScript + Vite single-page frontend, served as one "
          "application; pytest acceptance tests, ruff, bandit; built and tested in a local resource-limited sandbox.")
+INTRODUCTION_SECONDS = 1.2  # pause between team members appearing in a recorded sample build
 PRIORITY_BY_TASK = {"must": "high", "should": "medium", "could": "low"}
 _APPROACH = ("Implement as specified by the task and satisfy {stories}. Read the existing code first, write backend and "
              "frontend changes together, and run the build in the sandbox until it passes.")
@@ -90,8 +92,12 @@ def run_team_formation(ctx: StageContext) -> None:
         session.add(agent)
         session.flush()
         agents[spec.key] = agent
+        ctx.refresh_team()
+        # One event (and commit) per person, so the team appears on screen one member at a time.
+        ctx.emit("team", f"{agent.name} joined the team as {agent.role}", agent=agent.key, capability=agent.capability)
+        if ctx.project.planning_notes.get("accelerator"):
+            time.sleep(INTRODUCTION_SECONDS * ctx.services.settings.demo_pace)
     session.flush()
-    ctx.refresh_team()
     lead = tickets.lead_for(agents.values(), "delivery") or next(iter(agents.values()))
     ctx.emit("team", f"Team formed: {len(agents)} agents", rationale=plan.rationale,
              agents=[{"key": a.key, "name": a.name, "role": a.role, "capability": a.capability, "email": a.email}

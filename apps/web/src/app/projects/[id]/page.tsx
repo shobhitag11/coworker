@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ApprovalPanel } from "@/components/ApprovalPanel";
 import { ErrorBox } from "@/components/Common";
+import { LiveTeam } from "@/components/LiveTeam";
 import { useProject } from "@/components/ProjectContext";
 import { api, formatDate } from "@/lib/api";
 import { useData } from "@/lib/useData";
@@ -107,6 +108,8 @@ export default function LivePage() {
       <ol className="stages">
         {stages.map((s) => <li key={s.key} className={s.status}>{s.status === "current" && active && <span className="spinner" />}{s.label}</li>)}
       </ol>
+
+      <LiveTeam />
 
       <div className="live-grid">
         <section className="card feed-card">

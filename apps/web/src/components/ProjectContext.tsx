@@ -71,6 +71,14 @@ export function ProjectProvider({ projectId, children }: { projectId: string; ch
     void reloadTeam();
   }, [reloadTeam, version]);
 
+  // While a job runs, people join the team and tickets change hands: keep the roster fresh.
+  const working = Boolean(project?.active_job);
+  useEffect(() => {
+    if (!working) return;
+    const timer = window.setInterval(() => void reloadTeam(), 2500);
+    return () => window.clearInterval(timer);
+  }, [working, reloadTeam]);
+
   // Status bar feed: quick while a job runs, slow otherwise.
   const running = Boolean(project?.active_job);
   useEffect(() => {
@@ -82,7 +90,7 @@ export function ProjectProvider({ projectId, children }: { projectId: string; ch
       } catch { /* status bar is best effort */ }
     };
     void load();
-    const timer = window.setInterval(() => void load(), running ? 3000 : 15000);
+    const timer = window.setInterval(() => void load(), running ? 2000 : 15000);
     return () => { stop = true; window.clearInterval(timer); };
   }, [projectId, running, version]);
 

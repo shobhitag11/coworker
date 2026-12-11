@@ -24,7 +24,8 @@ can inspect: a ticket, an artefact (requirements, architecture, plan), a code co
 ## One build, step by step
 
 1. **Start.** `POST /api/builds` creates the project and queues `team_formation`.
-2. **Team.** The Delivery Lead chooses personas and writes the kickoff tickets (the Board).
+2. **Team.** The Delivery Lead chooses personas and writes the kickoff tickets (the Board). On the Live page the **Your AI team** panel
+   shows each persona joining one by one (the feed says "Anika Rao joined the team as Delivery Lead"), then what each one is working on.
 3. **Discovery** → **Requirements** → **Architecture** → **Plan.** Each stage asks an agent for a structured answer, then
    `validators.py` checks it (every story has acceptance criteria, every must-have requirement is allocated to a component, every
    task traces to a story, and so on). A failed check means the agent is asked again with the findings.

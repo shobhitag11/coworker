@@ -16,7 +16,9 @@ from coworker_execution.launcher import add_launcher_to_zip
 from coworker_execution.preview import PreviewError
 from coworker_execution.sandbox import SandboxUnavailable
 from coworker_git import GitError, origin_archive, origin_diff, origin_list_files, origin_read_file, origin_ref, origin_tags
+from coworker_model_gateway import provider_status
 from coworker_orchestrator import commands
+from coworker_orchestrator.accelerator import find_sample
 from coworker_orchestrator.context import Services
 from coworker_orchestrator.reporting import download_readiness
 from coworker_orchestrator.stages.delivery import prepare_preview_workspace
@@ -38,6 +40,10 @@ def start_build(body: BuildCreate, session: Session = Depends(get_session), user
             check()
         except SandboxUnavailable as exc:  # fail now, not after five stages
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"Cannot build yet: {exc}") from exc
+    if not provider_status(services.settings)["configured"] and find_sample(services.settings, body.use_case) is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            "No AI key is set, so only the three sample use cases can be built. Click one of the "
+                            "examples without editing it, or add COWORKER_OPENAI_API_KEY to .env and restart.")
     project, _job = commands.create_build(session, services.settings, user, use_case=body.use_case,
                                           name=body.name, autonomy=body.autonomy)
     commit_and_dispatch(session, services, project.id)

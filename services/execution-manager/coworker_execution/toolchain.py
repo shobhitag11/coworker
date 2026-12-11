@@ -2,7 +2,8 @@
 
 ``ensure`` creates, once, under ``<data_dir>/toolchain``:
 
-* ``venv/``      a Python 3.11 virtual environment with the approved, fully pinned dependency set
+* ``venv/``      a Python 3.11 virtual environment (independent of the host Python, so 3.15 works)
+                 with the approved, fully pinned dependency set
                  (``infra/toolchain/requirements.lock``);
 * ``frontend/``  the approved frontend packages installed from the lockfile (``npm ci``).
 
@@ -31,6 +32,26 @@ def venv_bin(toolchain: Path) -> Path:
     return toolchain / "venv" / ("Scripts" if sys.platform == "win32" else "bin")
 
 
+def _uv() -> list[str] | None:
+    """uv, from PATH or installed in this Python (it is a dependency); it can fetch Python 3.11 itself."""
+    found = shutil.which("uv")
+    if found:
+        return [found]
+    probe = subprocess.run([sys.executable, "-m", "uv", "--version"], capture_output=True)  # noqa: S603  # nosec B603
+    return [sys.executable, "-m", "uv"] if probe.returncode == 0 else None
+
+
+def _compatible_python() -> str | None:
+    """A Python 3.11-3.13 for the toolchain: the generated apps' pinned packages have no wheels for newer ones."""
+    if (3, 11) <= sys.version_info[:2] <= (3, 13):
+        return sys.executable
+    for minor in (11, 12, 13):
+        found = shutil.which(f"python3.{minor}")
+        if found:
+            return found
+    return None
+
+
 def venv_exe(toolchain: Path, name: str) -> Path:
     """Path of a program in the toolchain venv (``.exe`` suffix on Windows)."""
     return venv_bin(toolchain) / (f"{name}.exe" if sys.platform == "win32" else name)
@@ -54,18 +75,22 @@ def ensure(settings: Settings | None = None) -> Path:
     if is_ready(toolchain):
         return toolchain
     toolchain.mkdir(parents=True, exist_ok=True)
-    uv, npm = shutil.which("uv"), shutil.which("npm")
+    uv, npm = _uv(), shutil.which("npm")
     if not npm or not shutil.which("node"):
         raise ToolchainMissing("Node.js 20+ (node and npm) is required to build generated frontends")
     venv = toolchain / "venv"
     if not venv_exe(toolchain, "python").exists():
         if uv:
-            _run(uv, "venv", "--python", PYTHON_VERSION, str(venv))
+            _run(*uv, "venv", "--python", PYTHON_VERSION, str(venv))  # downloads 3.11 if the host Python is newer
         else:
-            _run(sys.executable, "-m", "venv", str(venv))  # the Python running this (3.11+)
+            base = _compatible_python()
+            if base is None:
+                raise ToolchainMissing(f"Python {sys.version_info.major}.{sys.version_info.minor} is too new for the "
+                                       "build toolchain; install uv (pip install uv) or Python 3.11-3.13")
+            _run(base, "-m", "venv", str(venv))
     python = str(venv_exe(toolchain, "python"))
     if uv:
-        _run(uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
+        _run(*uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
     else:
         _run(python, "-m", "pip", "install", "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
     frontend = toolchain / "frontend"

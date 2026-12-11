@@ -8,7 +8,7 @@ model for the requirements, design, code, tests and documentation.
 
 | Tool | Version | Check |
 |---|---|---|
-| Python | 3.11 or newer | `python --version` |
+| Python | 3.11 or newer (3.15 works; the sandbox fetches its own 3.11 via `uv`) | `python --version` |
 | Node.js + npm | 20 or newer | `node --version` |
 | git | 2.x | `git --version` |
 | An OpenAI API key | Only for use cases of your own. The three sample use cases build without a key. | |

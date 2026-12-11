@@ -52,6 +52,17 @@ def _compatible_python() -> str | None:
     return None
 
 
+def _require_supported_python(python: str, venv: Path) -> None:
+    out = subprocess.run([python, "-c", "import sys; print(sys.version_info[0], sys.version_info[1])"],  # noqa: S603
+                         capture_output=True, text=True).stdout.split()  # nosec B603
+    version = (int(out[0]), int(out[1])) if len(out) == 2 else (0, 0)
+    if not (3, 11) <= version <= (3, 13):
+        raise ToolchainMissing(
+            f"The build environment at {venv} uses Python {version[0]}.{version[1]}, but its packages only exist for "
+            f"3.11-3.13 (pip would try to compile them and fail). Delete the folder '{venv.parent}', then run this "
+            "again with uv available (pip install -r requirements.txt) or with Python 3.11-3.13 installed.")
+
+
 def venv_exe(toolchain: Path, name: str) -> Path:
     """Path of a program in the toolchain venv (``.exe`` suffix on Windows)."""
     return venv_bin(toolchain) / (f"{name}.exe" if sys.platform == "win32" else name)
@@ -89,6 +100,7 @@ def ensure(settings: Settings | None = None) -> Path:
                                        "build toolchain; install uv (pip install uv) or Python 3.11-3.13")
             _run(base, "-m", "venv", str(venv))
     python = str(venv_exe(toolchain, "python"))
+    _require_supported_python(python, venv)
     if uv:
         _run(*uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
     else:

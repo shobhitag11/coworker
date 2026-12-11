@@ -1,6 +1,7 @@
 """The local sandbox: allowlisted steps, clean environment, no Docker."""
 
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -42,7 +43,9 @@ def test_timeout_kills_the_step(tmp_path: Path, monkeypatch):
     (toolchain / "frontend" / "node_modules" / "vite").write_text("")
     monkeypatch.setitem(STEP_COMMANDS, SandboxStep.LINT, ["sh", "-c", "sleep 30"])
     runner = LocalSandboxRunner(LocalSandboxConfig(toolchain=toolchain, cpu_seconds=10, timeout_seconds=1))
-    monkeypatch.setattr("coworker_execution.sandbox.shutil.which", lambda _name: "/usr/bin/node")
+    real_which = shutil.which
+    monkeypatch.setattr("coworker_execution.sandbox.shutil.which",
+                        lambda name, path=None: "/usr/bin/node" if name == "node" else real_which(name, path=path))
     result = runner.run(SandboxStep.LINT, tmp_path)
     assert result.timed_out and result.exit_code == -1 and os.path.isdir(tmp_path / ".coworker")
 

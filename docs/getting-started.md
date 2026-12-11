@@ -64,7 +64,7 @@ python -m coworker_execution.toolchain
 Skipping this step is the usual reason a build stops after Discovery: the Development stage cannot compile or test the
 generated app without it. The worker also tries to install it on first start, and the home page shows a red notice
 ("Builds cannot run yet: ...") and refuses new builds until it is ready. Requirements: Node.js 20+ on PATH and internet access.
-On Windows the build steps use a POSIX `sh`, so start the worker from **Git Bash** or **WSL** (or add Git's `usr\bin` folder to PATH).
+On Windows the build steps use a POSIX `sh`, which is found automatically if Git for Windows is installed (or use WSL).
 
 **6. Database**
 

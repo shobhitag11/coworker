@@ -116,6 +116,23 @@ def clean_environment(toolchain: Path, home: Path, database_file: Path) -> dict[
     }
 
 
+def find_sh() -> str | None:
+    """A POSIX shell: on PATH, or (Windows) inside a Git for Windows install."""
+    found = shutil.which("sh")
+    if found or sys.platform != "win32":
+        return found
+    roots = [os.environ.get(v) for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+    git = shutil.which("git")
+    if git:  # ...\Git\cmd\git.exe or ...\Git\bin\git.exe -> ...\Git
+        roots.append(str(Path(git).resolve().parent.parent))
+    for root in filter(None, roots):
+        for base in (Path(root), Path(root) / "Git", Path(root) / "Programs" / "Git"):
+            for rel in ("usr/bin/sh.exe", "bin/sh.exe"):
+                if (base / rel).is_file():
+                    return str(base / rel)
+    return None
+
+
 def _limits(cpu_seconds: int):
     def apply() -> None:  # runs in the child between fork and exec
         import resource
@@ -135,8 +152,9 @@ class LocalSandboxRunner:
             raise SandboxUnavailable(f"build toolchain is not installed; {INSTALL_HINT}")
         if not shutil.which("node"):
             raise SandboxUnavailable("Node.js was not found on PATH")
-        if not shutil.which("sh"):
-            raise SandboxUnavailable("a POSIX 'sh' was not found on PATH; on Windows run the app from Git Bash or WSL")
+        if not find_sh():
+            raise SandboxUnavailable("a POSIX 'sh' was not found. On Windows, install Git for Windows "
+                                     "(https://git-scm.com/download/win) or use WSL")
 
     def run(self, step: SandboxStep, workspace: Path) -> SandboxResult:
         self.ensure_available()
@@ -145,9 +163,14 @@ class LocalSandboxRunner:
         home = workspace / ".coworker" / "home"
         home.mkdir(exist_ok=True)
         env = clean_environment(self.config.toolchain, home, home / "app.db")
+        command = list(STEP_COMMANDS[step])
+        shell = find_sh()
+        if shell and sys.platform == "win32":
+            env["PATH"] = os.pathsep.join([env["PATH"], str(Path(shell).parent)])  # mkdir, ln, ... from Git
+        command[0] = (shell if command[0] == "sh" else None) or shutil.which(command[0], path=env["PATH"]) or command[0]
         started = time.monotonic()
         process = subprocess.Popen(  # noqa: S603  # nosec B603 - allowlisted step
-            STEP_COMMANDS[step], cwd=workspace, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            command, cwd=workspace, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             preexec_fn=_limits(self.config.cpu_seconds) if sys.platform != "win32" else None,  # noqa: PLW1509
         )
         try:

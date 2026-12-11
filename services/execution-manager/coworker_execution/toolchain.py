@@ -7,7 +7,7 @@
 * ``frontend/``  the approved frontend packages installed from the lockfile (``npm ci``).
 
 Generated applications can only use what is installed here: build and test steps run with package
-installation disabled (see ``sandbox.py``). Run it with ``make toolchain``.
+installation disabled (see ``sandbox.py``). Run it with ``python -m coworker_execution.toolchain``.
 """
 
 from __future__ import annotations
@@ -24,15 +24,23 @@ PYTHON_VERSION = "3.11"
 
 
 class ToolchainMissing(RuntimeError):
-    """The toolchain has not been installed. Not retryable; run ``make toolchain``."""
+    """The toolchain has not been installed. Not retryable; run ``python -m coworker_execution.toolchain``."""
 
 
 def venv_bin(toolchain: Path) -> Path:
     return toolchain / "venv" / ("Scripts" if sys.platform == "win32" else "bin")
 
 
+def venv_exe(toolchain: Path, name: str) -> Path:
+    """Path of a program in the toolchain venv (``.exe`` suffix on Windows)."""
+    return venv_bin(toolchain) / (f"{name}.exe" if sys.platform == "win32" else name)
+
+
+INSTALL_HINT = "run 'python -m coworker_execution.toolchain' once (or start the worker with internet access)"
+
+
 def is_ready(toolchain: Path) -> bool:
-    return ((venv_bin(toolchain) / "uvicorn").exists() and (venv_bin(toolchain) / "pytest").exists()
+    return (venv_exe(toolchain, "uvicorn").exists() and venv_exe(toolchain, "pytest").exists()
             and (toolchain / "frontend" / "node_modules" / "vite").exists())
 
 
@@ -50,12 +58,12 @@ def ensure(settings: Settings | None = None) -> Path:
     if not npm or not shutil.which("node"):
         raise ToolchainMissing("Node.js 20+ (node and npm) is required to build generated frontends")
     venv = toolchain / "venv"
-    if not (venv_bin(toolchain) / "python").exists():
+    if not venv_exe(toolchain, "python").exists():
         if uv:
             _run(uv, "venv", "--python", PYTHON_VERSION, str(venv))
         else:
             _run(sys.executable, "-m", "venv", str(venv))  # the Python running this (3.11+)
-    python = str(venv_bin(toolchain) / "python")
+    python = str(venv_exe(toolchain, "python"))
     if uv:
         _run(uv, "pip", "install", "--python", python, "--no-deps", "-r", str(LOCK_DIR / "requirements.lock"))
     else:

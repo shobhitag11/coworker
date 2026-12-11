@@ -76,6 +76,9 @@ export default function ProjectsPage() {
         {health.data?.model && !health.data.model.configured && (
           <p className="notice bad">The AI service is not set up yet. Add the API key to <code>.env</code> and restart the API and worker before starting a build.</p>
         )}
+        {health.data?.builder && !health.data.builder.ready && (
+          <p className="notice bad">Builds cannot run yet: {health.data.builder.problem}. After fixing, no restart is needed.</p>
+        )}
         <ErrorBox error={error} />
 
         <form className="composer" onSubmit={build}>

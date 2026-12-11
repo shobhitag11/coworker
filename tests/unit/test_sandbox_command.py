@@ -28,7 +28,7 @@ def test_environment_is_clean_and_offline(tmp_path: Path, monkeypatch):
 
 def test_missing_toolchain_is_reported_not_retryable(tmp_path: Path):
     runner = LocalSandboxRunner(LocalSandboxConfig(toolchain=tmp_path / "none", cpu_seconds=10, timeout_seconds=10))
-    with pytest.raises(SandboxUnavailable, match="make toolchain"):
+    with pytest.raises(SandboxUnavailable, match="coworker_execution.toolchain"):
         runner.run(SandboxStep.TEST, tmp_path)
 
 
@@ -45,3 +45,16 @@ def test_timeout_kills_the_step(tmp_path: Path, monkeypatch):
     monkeypatch.setattr("coworker_execution.sandbox.shutil.which", lambda _name: "/usr/bin/node")
     result = runner.run(SandboxStep.LINT, tmp_path)
     assert result.timed_out and result.exit_code == -1 and os.path.isdir(tmp_path / ".coworker")
+
+
+def test_health_reports_missing_toolchain(tmp_path: Path):
+    from fastapi.testclient import TestClient
+
+    from coworker_api.main import create_app
+
+    app = create_app()
+    app.state.services.sandbox = LocalSandboxRunner(
+        LocalSandboxConfig(toolchain=tmp_path / "none", cpu_seconds=10, timeout_seconds=10))
+    body = TestClient(app).get("/api/health").json()
+    assert body["builder"]["ready"] is False
+    assert "toolchain" in body["builder"]["problem"]

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from coworker_core.db import ProjectEvent, User
 from coworker_execution.launcher import add_launcher_to_zip
 from coworker_execution.preview import PreviewError
+from coworker_execution.sandbox import SandboxUnavailable
 from coworker_git import GitError, origin_archive, origin_diff, origin_list_files, origin_read_file, origin_ref, origin_tags
 from coworker_orchestrator import commands
 from coworker_orchestrator.context import Services
@@ -31,6 +32,12 @@ router = APIRouter(tags=["builds"])
 def start_build(body: BuildCreate, session: Session = Depends(get_session), user: User = Depends(current_user),
                 services: Services = Depends(get_services)) -> ProjectDetail:
     """Create a project from a use-case description and start building it."""
+    check = getattr(services.sandbox, "ensure_available", None)
+    if check is not None:
+        try:
+            check()
+        except SandboxUnavailable as exc:  # fail now, not after five stages
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, f"Cannot build yet: {exc}") from exc
     project, _job = commands.create_build(session, services.settings, user, use_case=body.use_case,
                                           name=body.name, autonomy=body.autonomy)
     commit_and_dispatch(session, services, project.id)

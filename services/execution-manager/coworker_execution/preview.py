@@ -23,7 +23,7 @@ from pathlib import Path
 import httpx
 
 from .sandbox import clean_environment
-from .toolchain import is_ready, venv_bin
+from .toolchain import INSTALL_HINT, is_ready, venv_exe
 
 
 class PreviewError(RuntimeError):
@@ -63,7 +63,7 @@ class PreviewManager:
 
     def status(self, project_key: str) -> PreviewInfo | None:
         try:
-            state = json.loads(self._state_file(project_key).read_text())
+            state = json.loads(self._state_file(project_key).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
         info = PreviewInfo(pid=int(state["pid"]), port=int(state["port"]))
@@ -76,7 +76,10 @@ class PreviewManager:
         info = self.status(project_key)
         if info is not None:
             try:
-                os.killpg(info.pid, signal.SIGTERM)
+                if sys.platform == "win32":
+                    os.kill(info.pid, signal.SIGTERM)
+                else:
+                    os.killpg(info.pid, signal.SIGTERM)
             except (ProcessLookupError, PermissionError):
                 pass
         self._state_file(project_key).unlink(missing_ok=True)
@@ -85,7 +88,7 @@ class PreviewManager:
         if not (workspace / "backend" / "app" / "main.py").is_file():
             raise PreviewError("workspace has no backend/app/main.py")
         if not is_ready(self.toolchain):
-            raise PreviewError("build toolchain is not installed; run 'make toolchain'")
+            raise PreviewError(f"build toolchain is not installed; {INSTALL_HINT}")
         self.stop(project_key)
         workspace = workspace.resolve()
         home = workspace / ".coworker" / "home"
@@ -95,14 +98,14 @@ class PreviewManager:
         env["FRONTEND_DIST"] = str(workspace / "frontend" / "dist")
         log = (home / "preview.log").open("wb")
         process = subprocess.Popen(  # noqa: S603  # nosec B603 - fixed argument vector
-            [str(venv_bin(self.toolchain) / "uvicorn"), "app.main:create_app", "--factory", "--host", "127.0.0.1",
+            [str(venv_exe(self.toolchain, "uvicorn")), "app.main:create_app", "--factory", "--host", "127.0.0.1",
              "--port", str(port)],
             cwd=workspace / "backend", env=env, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=sys.platform != "win32",
         )
         info = PreviewInfo(pid=process.pid, port=port)
         self.state_dir.mkdir(parents=True, exist_ok=True)
-        self._state_file(project_key).write_text(json.dumps({"pid": info.pid, "port": info.port}))
+        self._state_file(project_key).write_text(json.dumps({"pid": info.pid, "port": info.port}), encoding="utf-8")
         deadline = time.monotonic() + wait_seconds
         while time.monotonic() < deadline:
             if process.poll() is not None:

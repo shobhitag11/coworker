@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 from coworker_core.catalogue import load_catalogue
 from coworker_core.db import session_scope
+from coworker_execution.sandbox import SandboxUnavailable
 from coworker_identity import ensure_dev_users
 from coworker_model_gateway import provider_status
 from coworker_orchestrator.bootstrap import build_services
@@ -57,7 +58,15 @@ def create_app(services: Services | None = None) -> FastAPI:
 
     @app.get("/api/health", tags=["operations"])
     def health() -> dict:
-        return {"status": "ok", "model": provider_status(services.settings)}
+        check = getattr(services.sandbox, "ensure_available", None)
+        problem = None
+        if check is not None:
+            try:
+                check()
+            except SandboxUnavailable as exc:
+                problem = str(exc)
+        builder = {"ready": problem is None, "problem": problem}
+        return {"status": "ok", "model": provider_status(services.settings), "builder": builder}
 
     @app.get("/api/catalogue", tags=["knowledge"])
     def catalogue() -> dict:

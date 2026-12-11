@@ -30,7 +30,7 @@ from typing import Protocol
 from coworker_contracts.tools import SandboxResult, SandboxStep
 from coworker_core.security import redact_secrets
 
-from .toolchain import ToolchainMissing, is_ready, venv_bin
+from .toolchain import INSTALL_HINT, ToolchainMissing, is_ready, venv_bin
 
 MAX_CAPTURE_BYTES = 200_000
 
@@ -101,9 +101,12 @@ def _truncate(data: bytes | str | None) -> str:
 def clean_environment(toolchain: Path, home: Path, database_file: Path) -> dict[str, str]:
     """The only variables a generated application's build/test process sees."""
     system_path = os.environ.get("PATH", "/usr/bin:/bin")
+    windows = {k: os.environ[k] for k in ("SYSTEMROOT", "COMSPEC", "PATHEXT", "USERPROFILE")
+               if sys.platform == "win32" and k in os.environ}
     return {
+        **windows,
         "PATH": os.pathsep.join([str(venv_bin(toolchain)), system_path]),
-        "HOME": str(home), "TMPDIR": str(home), "LANG": "C.UTF-8",
+        "HOME": str(home), "TMPDIR": str(home), "TEMP": str(home), "TMP": str(home), "LANG": "C.UTF-8",
         "VIRTUAL_ENV": str(toolchain / "venv"),
         "TOOLCHAIN_FRONTEND": str(toolchain / "frontend"),
         "PYTHONDONTWRITEBYTECODE": "1",
@@ -129,9 +132,11 @@ class LocalSandboxRunner:
 
     def ensure_available(self) -> None:
         if not is_ready(self.config.toolchain):
-            raise SandboxUnavailable("build toolchain is not installed; run 'make toolchain'")
+            raise SandboxUnavailable(f"build toolchain is not installed; {INSTALL_HINT}")
         if not shutil.which("node"):
             raise SandboxUnavailable("Node.js was not found on PATH")
+        if not shutil.which("sh"):
+            raise SandboxUnavailable("a POSIX 'sh' was not found on PATH; on Windows run the app from Git Bash or WSL")
 
     def run(self, step: SandboxStep, workspace: Path) -> SandboxResult:
         self.ensure_available()
@@ -149,7 +154,10 @@ class LocalSandboxRunner:
             stdout, stderr = process.communicate(timeout=self.config.timeout_seconds)
         except subprocess.TimeoutExpired:
             try:
-                os.killpg(process.pid, signal.SIGKILL)
+                if sys.platform == "win32":
+                    process.kill()
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
             except (ProcessLookupError, PermissionError):
                 process.kill()
             stdout, stderr = process.communicate()

@@ -105,7 +105,7 @@ export interface BuildEvent {
 }
 export interface PreviewState { running: boolean; url: string | null }
 export interface FileListing { ref: string; files: string[] }
-export interface Health { status: string; model: { provider: string; model: string | null; configured: boolean } }
+export interface Health { status: string; model: { provider: string; model: string | null; configured: boolean }; builder?: { ready: boolean; problem: string | null } }
 
 // ---- team, tickets, changes ------------------------------------------------
 export interface AgentBrief { id: string; key: string; name: string; role: string; capability: string; email: string }

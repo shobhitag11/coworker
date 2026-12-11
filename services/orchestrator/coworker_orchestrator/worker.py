@@ -29,10 +29,25 @@ def _stop(signum, _frame) -> None:  # pragma: no cover - signal handler
     _running = False
 
 
+def _prepare_toolchain(services) -> None:  # pragma: no cover - needs network and node
+    """Install the build toolchain on first start so Development/QA do not fail later."""
+    from coworker_execution import toolchain
+
+    if toolchain.is_ready(services.settings.toolchain_dir):
+        return
+    logger.warning("build toolchain missing; installing it now (first start only, needs internet)")
+    try:
+        toolchain.ensure(services.settings)
+        logger.info("build toolchain installed")
+    except Exception as exc:  # noqa: BLE001 - keep the worker alive; the API reports the problem
+        logger.error("could not install the build toolchain: %s. Fix it, then run: python -m coworker_execution.toolchain", exc)
+
+
 def main() -> None:  # pragma: no cover - process entry point
     logging.basicConfig(level=os.environ.get("COWORKER_LOG_LEVEL", "INFO"),
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
     services = build_services()
+    _prepare_toolchain(services)
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)

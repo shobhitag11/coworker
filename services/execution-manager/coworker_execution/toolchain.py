@@ -49,6 +49,11 @@ def _compatible_python() -> str | None:
         found = shutil.which(f"python3.{minor}")
         if found:
             return found
+        if sys.platform == "win32" and shutil.which("py"):  # the Windows launcher: py -3.11
+            probe = subprocess.run(["py", f"-3.{minor}", "-c", "import sys; print(sys.executable)"],  # noqa: S603, S607
+                                   capture_output=True, text=True)  # nosec B603 B607
+            if probe.returncode == 0 and probe.stdout.strip():
+                return probe.stdout.strip()
     return None
 
 
